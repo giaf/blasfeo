@@ -2875,29 +2875,111 @@ NAME:
 
 	// offset==0
 
-	vmovapd		0(%r13), %ymm12
+	// compute mask for rows and cols
+	vcvtsi2sd	%r15d, %xmm10, %xmm10
+	vcvtsi2sd	%eax, %xmm11, %xmm11
+	vcvtsi2sd	%ebx, %xmm8, %xmm8
+	vcvtsi2sd	%ebp, %xmm9, %xmm9
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovupd		.LC02(%rip), %ymm14
+#elif defined(OS_MAC)
+	vmovupd		LC02(%rip), %ymm14
+#endif
+	vmovddup	%xmm10, %xmm10
+	vmovddup	%xmm11, %xmm11
+	vmovddup	%xmm8, %xmm8
+	vmovddup	%xmm9, %xmm9
+	vinsertf128	$ 1, %xmm10, %ymm10, %ymm10
+	vinsertf128	$ 1, %xmm11, %ymm11, %ymm11
+	vinsertf128	$ 1, %xmm8, %ymm8, %ymm8
+	vinsertf128	$ 1, %xmm9, %ymm9, %ymm9
+	vsubpd		%ymm14, %ymm10, %ymm10
+	vsubpd		%ymm11, %ymm14, %ymm11
+	vsubpd		%ymm14, %ymm8, %ymm8
+	vsubpd		%ymm9, %ymm14, %ymm9
+	vandpd		%ymm10, %ymm11, %ymm11
+	vandpd		%ymm8, %ymm9, %ymm9
+
+	vmovupd		%ymm9, -32(%rsp)
+
+	vbroadcastsd	-32(%rsp), %ymm10
+	vandpd			%ymm11, %ymm10, %ymm10
+	vmaskmovpd		0(%r13), %ymm10, %ymm12
 	vfmadd231pd	%ymm12, %ymm15, %ymm0
-	vmovapd		32(%r13), %ymm12
+	vbroadcastsd	-24(%rsp), %ymm10
+	vandpd			%ymm11, %ymm10, %ymm10
+	vmaskmovpd		32(%r13), %ymm10, %ymm12
 	vfmadd231pd	%ymm12, %ymm15, %ymm1
-	vmovapd		64(%r13), %ymm12
+	vbroadcastsd	-16(%rsp), %ymm10
+	vandpd			%ymm11, %ymm10, %ymm10
+	vmaskmovpd		64(%r13), %ymm10, %ymm12
 	vfmadd231pd	%ymm12, %ymm15, %ymm2
-	vmovapd		96(%r13), %ymm12
+	vbroadcastsd	-8(%rsp), %ymm10
+	vandpd			%ymm11, %ymm10, %ymm10
+	vmaskmovpd		96(%r13), %ymm10, %ymm12
 	vfmadd231pd	%ymm12, %ymm15, %ymm3
 
 	jmp		3f
 
 0:
 
+	// compute mask for rows and cols
+	vcvtsi2sd	%r15d, %xmm10, %xmm10
+	vcvtsi2sd	%eax, %xmm11, %xmm11
+	vcvtsi2sd	%ebx, %xmm8, %xmm8
+	vcvtsi2sd	%ebp, %xmm9, %xmm9
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovupd		.LC02(%rip), %ymm14
+#elif defined(OS_MAC)
+	vmovupd		LC02(%rip), %ymm14
+#endif
+	vmovddup	%xmm10, %xmm10
+	vmovddup	%xmm11, %xmm11
+	vmovddup	%xmm8, %xmm8
+	vmovddup	%xmm9, %xmm9
+	vinsertf128	$ 1, %xmm10, %ymm10, %ymm10
+	vinsertf128	$ 1, %xmm11, %ymm11, %ymm11
+	vinsertf128	$ 1, %xmm8, %ymm8, %ymm8
+	vinsertf128	$ 1, %xmm9, %ymm9, %ymm9
+	vsubpd		%ymm14, %ymm10, %ymm10
+	vsubpd		%ymm11, %ymm14, %ymm11
+	vsubpd		%ymm14, %ymm8, %ymm8
+	vsubpd		%ymm9, %ymm14, %ymm9
+	vandpd		%ymm10, %ymm11, %ymm11
+	vandpd		%ymm8, %ymm9, %ymm9
+
+	vmovupd		%ymm9, -32(%rsp)
+
+
 	cmpl	$ 1, %r12d
 	jg		1f
 
 	// offset==1
 
-	vmovapd		0(%r13), %ymm12
-	vmovapd		0(%r13, %r14), %ymm14
+	vperm2f128	$ 0x01, %ymm11, %ymm11, %ymm8
+	vshufpd		$ 0x5, %ymm11, %ymm8, %ymm11
+
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovupd		.LC08(%rip), %ymm8
+	vmovupd		.LC05(%rip), %ymm9
+#elif defined(OS_MAC)
+	vmovupd		LC08(%rip), %ymm8
+	vmovupd		LC05(%rip), %ymm9
+#endif
+	vandpd		%ymm8, %ymm11, %ymm8
+	vandpd		%ymm9, %ymm11, %ymm9
+
+	vbroadcastsd	-32(%rsp), %ymm11
+	vandpd			%ymm8, %ymm11, %ymm10
+	vmaskmovpd		0(%r13), %ymm10, %ymm12
+	vandpd			%ymm9, %ymm11, %ymm11
+	vmaskmovpd		0(%r13, %r14), %ymm11, %ymm14
 	vblendpd	$ 0x1, %ymm14, %ymm12, %ymm12
-	vmovapd		32(%r13), %ymm13
-	vmovapd		32(%r13, %r14), %ymm14
+	vbroadcastsd	-24(%rsp), %ymm11
+	vandpd			%ymm8, %ymm11, %ymm10
+	vmaskmovpd		32(%r13), %ymm10, %ymm13
+	vandpd			%ymm9, %ymm11, %ymm11
+	vmaskmovpd		32(%r13, %r14), %ymm11, %ymm14
 	vblendpd	$ 0x1, %ymm14, %ymm13, %ymm13
 	vperm2f128	$ 0x01, %ymm12, %ymm12, %ymm14
 	vshufpd		$ 0x5, %ymm14, %ymm12, %ymm12
@@ -2905,11 +2987,17 @@ NAME:
 	vshufpd		$ 0x5, %ymm14, %ymm13, %ymm13
 	vfmadd231pd	%ymm12, %ymm15, %ymm0
 	vfmadd231pd	%ymm13, %ymm15, %ymm1
-	vmovapd		64(%r13), %ymm12
-	vmovapd		64(%r13, %r14), %ymm14
+	vbroadcastsd	-16(%rsp), %ymm11
+	vandpd			%ymm8, %ymm11, %ymm10
+	vmaskmovpd		64(%r13), %ymm10, %ymm12
+	vandpd			%ymm9, %ymm11, %ymm11
+	vmaskmovpd		64(%r13, %r14), %ymm11, %ymm14
 	vblendpd	$ 0x1, %ymm14, %ymm12, %ymm12
-	vmovapd		96(%r13), %ymm13
-	vmovapd		96(%r13, %r14), %ymm14
+	vbroadcastsd	-8(%rsp), %ymm11
+	vandpd			%ymm8, %ymm11, %ymm10
+	vmaskmovpd		96(%r13), %ymm10, %ymm13
+	vandpd			%ymm9, %ymm11, %ymm11
+	vmaskmovpd		96(%r13, %r14), %ymm11, %ymm14
 	vblendpd	$ 0x1, %ymm14, %ymm13, %ymm13
 	vperm2f128	$ 0x01, %ymm12, %ymm12, %ymm14
 	vshufpd		$ 0x5, %ymm14, %ymm12, %ymm12
@@ -2927,21 +3015,45 @@ NAME:
 
 	// offset==2
 
-	vmovapd		0(%r13), %ymm12
-	vmovapd		0(%r13, %r14), %ymm14
+	vperm2f128	$ 0x01, %ymm11, %ymm11, %ymm11
+
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovupd		.LC09(%rip), %ymm8
+	vmovupd		.LC06(%rip), %ymm9
+#elif defined(OS_MAC)
+	vmovupd		LC09(%rip), %ymm8
+	vmovupd		LC06(%rip), %ymm9
+#endif
+	vandpd		%ymm8, %ymm11, %ymm8
+	vandpd		%ymm9, %ymm11, %ymm9
+
+	vbroadcastsd	-32(%rsp), %ymm11
+	vandpd			%ymm8, %ymm11, %ymm10
+	vmaskmovpd		0(%r13), %ymm10, %ymm12
+	vandpd			%ymm9, %ymm11, %ymm11
+	vmaskmovpd		0(%r13, %r14), %ymm11, %ymm14
 	vblendpd	$ 0x3, %ymm14, %ymm12, %ymm12
-	vmovapd		32(%r13), %ymm13
-	vmovapd		32(%r13, %r14), %ymm14
+	vbroadcastsd	-24(%rsp), %ymm11
+	vandpd			%ymm8, %ymm11, %ymm10
+	vmaskmovpd		32(%r13), %ymm10, %ymm13
+	vandpd			%ymm9, %ymm11, %ymm11
+	vmaskmovpd		32(%r13, %r14), %ymm11, %ymm14
 	vblendpd	$ 0x3, %ymm14, %ymm13, %ymm13
 	vperm2f128	$ 0x01, %ymm12, %ymm12, %ymm12
 	vperm2f128	$ 0x01, %ymm13, %ymm13, %ymm13
 	vfmadd231pd	%ymm12, %ymm15, %ymm0
 	vfmadd231pd	%ymm13, %ymm15, %ymm1
-	vmovapd		64(%r13), %ymm12
-	vmovapd		64(%r13, %r14), %ymm14
+	vbroadcastsd	-16(%rsp), %ymm11
+	vandpd			%ymm8, %ymm11, %ymm10
+	vmaskmovpd		64(%r13), %ymm10, %ymm12
+	vandpd			%ymm9, %ymm11, %ymm11
+	vmaskmovpd		64(%r13, %r14), %ymm11, %ymm14
 	vblendpd	$ 0x3, %ymm14, %ymm12, %ymm12
-	vmovapd		96(%r13), %ymm13
-	vmovapd		96(%r13, %r14), %ymm14
+	vbroadcastsd	-8(%rsp), %ymm11
+	vandpd			%ymm8, %ymm11, %ymm10
+	vmaskmovpd		96(%r13), %ymm10, %ymm13
+	vandpd			%ymm9, %ymm11, %ymm11
+	vmaskmovpd		96(%r13, %r14), %ymm11, %ymm14
 	vblendpd	$ 0x3, %ymm14, %ymm13, %ymm13
 	vperm2f128	$ 0x01, %ymm12, %ymm12, %ymm12
 	vperm2f128	$ 0x01, %ymm13, %ymm13, %ymm13
@@ -2954,11 +3066,30 @@ NAME:
 
 	// offset==3
 
-	vmovapd		0(%r13), %ymm12
-	vmovapd		0(%r13, %r14), %ymm14
+	vperm2f128	$ 0x01, %ymm11, %ymm11, %ymm8
+	vshufpd		$ 0x5, %ymm8, %ymm11, %ymm11
+
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovupd		.LC10(%rip), %ymm8
+	vmovupd		.LC07(%rip), %ymm9
+#elif defined(OS_MAC)
+	vmovupd		LC10(%rip), %ymm8
+	vmovupd		LC07(%rip), %ymm9
+#endif
+	vandpd		%ymm8, %ymm11, %ymm8
+	vandpd		%ymm9, %ymm11, %ymm9
+
+	vbroadcastsd	-32(%rsp), %ymm11
+	vandpd			%ymm8, %ymm11, %ymm10
+	vmaskmovpd		0(%r13), %ymm10, %ymm12
+	vandpd			%ymm9, %ymm11, %ymm11
+	vmaskmovpd		0(%r13, %r14), %ymm11, %ymm14
 	vblendpd	$ 0x7, %ymm14, %ymm12, %ymm12
-	vmovapd		32(%r13), %ymm13
-	vmovapd		32(%r13, %r14), %ymm14
+	vbroadcastsd	-24(%rsp), %ymm11
+	vandpd			%ymm8, %ymm11, %ymm10
+	vmaskmovpd		32(%r13), %ymm10, %ymm13
+	vandpd			%ymm9, %ymm11, %ymm11
+	vmaskmovpd		32(%r13, %r14), %ymm11, %ymm14
 	vblendpd	$ 0x7, %ymm14, %ymm13, %ymm13
 	vperm2f128	$ 0x01, %ymm12, %ymm12, %ymm14
 	vshufpd		$ 0x5, %ymm12, %ymm14, %ymm12
@@ -2966,11 +3097,17 @@ NAME:
 	vshufpd		$ 0x5, %ymm13, %ymm14, %ymm13
 	vfmadd231pd	%ymm12, %ymm15, %ymm0
 	vfmadd231pd	%ymm13, %ymm15, %ymm1
-	vmovapd		64(%r13), %ymm12
-	vmovapd		64(%r13, %r14), %ymm14
+	vbroadcastsd	-16(%rsp), %ymm11
+	vandpd			%ymm8, %ymm11, %ymm10
+	vmaskmovpd		64(%r13), %ymm10, %ymm12
+	vandpd			%ymm9, %ymm11, %ymm11
+	vmaskmovpd		64(%r13, %r14), %ymm11, %ymm14
 	vblendpd	$ 0x7, %ymm14, %ymm12, %ymm12
-	vmovapd		96(%r13), %ymm13
-	vmovapd		96(%r13, %r14), %ymm14
+	vbroadcastsd	-8(%rsp), %ymm11
+	vandpd			%ymm8, %ymm11, %ymm10
+	vmaskmovpd		96(%r13), %ymm10, %ymm13
+	vandpd			%ymm9, %ymm11, %ymm11
+	vmaskmovpd		96(%r13, %r14), %ymm11, %ymm14
 	vblendpd	$ 0x7, %ymm14, %ymm13, %ymm13
 	vperm2f128	$ 0x01, %ymm12, %ymm12, %ymm14
 	vshufpd		$ 0x5, %ymm12, %ymm14, %ymm12
@@ -3166,356 +3303,6 @@ NAME:
 	ret
 
 	FUN_END(inner_scale_m11_4x4_lib4)
-#endif
-
-
-
-
-
-// common inner routine with file scope
-//
-// blend for generic alpha and beta
-//
-// input arguments:
-// r10   <- alpha
-// r11   <- beta
-// r12   <- C
-// ymm0 <- [d00 d11 d22 d33]
-// ymm1 <- [d01 d10 d23 d32]
-// ymm2 <- [d03 d12 d21 d30]
-// ymm3 <- [d02 d13 d20 d31]
-// ymm8  <- dirty
-// ymm9  <- dirty
-// ymm10 <- dirty
-// ymm11 <- dirty
-// ymm15 <- dirty
-//
-// output arguments:
-// r10   <- alpha
-// r11   <- beta
-// r10   <- C
-// ymm0 <- [d00 d10 d20 d30]
-// ymm1 <- [d01 d11 d21 d31]
-// ymm2 <- [d02 d12 d22 d32]
-// ymm3 <- [d03 d13 d23 d33]
-// ymm8  <- dirty
-// ymm9  <- dirty
-// ymm10 <- dirty
-// ymm11 <- dirty
-// ymm15 <- dirty
-
-#if MACRO_LEVEL>=1
-	.macro INNER_BLEND_SCALE_AB_4X4_LIB4
-#else
-	.p2align 4,,15
-	FUN_START(inner_blend_scale_ab_4x4_lib4)
-#endif
-	
-	// alpha
-	vbroadcastsd	0(%r10), %ymm15
-
-	vblendpd	$ 0xa, %ymm1, %ymm0, %ymm8
-	vblendpd	$ 0x5, %ymm1, %ymm0, %ymm9
-	vblendpd	$ 0xa, %ymm3, %ymm2, %ymm10
-	vblendpd	$ 0x5, %ymm3, %ymm2, %ymm11
-
-	vblendpd	$ 0xc, %ymm10, %ymm8, %ymm0
-	vblendpd	$ 0x3, %ymm10, %ymm8, %ymm2
-	vblendpd	$ 0xc, %ymm11, %ymm9, %ymm1
-	vblendpd	$ 0x3, %ymm11, %ymm9, %ymm3
-
-	vmulpd		%ymm0, %ymm15, %ymm0
-	vmulpd		%ymm1, %ymm15, %ymm1
-	vmulpd		%ymm2, %ymm15, %ymm2
-	vmulpd		%ymm3, %ymm15, %ymm3
-
-	// beta
-	vbroadcastsd	0(%r11), %ymm14
-
-	vxorpd		%ymm15, %ymm15, %ymm15 // 0.0
-
-	vucomisd	%xmm15, %xmm14 // beta==0.0 ?
-	je			0f // end
-
-	vmovapd		0(%r12), %ymm15
-	vfmadd231pd	%ymm14, %ymm15, %ymm0
-	vmovapd		32(%r12), %ymm15
-	vfmadd231pd	%ymm14, %ymm15, %ymm1
-	vmovapd		64(%r12), %ymm15
-	vfmadd231pd	%ymm14, %ymm15, %ymm2
-	vmovapd		96(%r12), %ymm15
-	vfmadd231pd	%ymm14, %ymm15, %ymm3
-
-0:
-
-#if MACRO_LEVEL>=1
-	.endm
-#else
-	ret
-
-	FUN_END(inner_blend_scale_ab_4x4_lib4)
-#endif
-
-
-
-
-
-// common inner routine with file scope
-//
-// blend for generic alpha and beta
-//
-// input arguments:
-// r10   <- alpha
-// r11   <- beta
-// r12  <- offset
-// r13   <- C
-// r14  <- 4*sdc*sizeof(double)
-// ymm0 <- [d00 d11 d22 d33]
-// ymm1 <- [d01 d10 d23 d32]
-// ymm2 <- [d03 d12 d21 d30]
-// ymm3 <- [d02 d13 d20 d31]
-// ymm8  <- dirty
-// ymm9  <- dirty
-// ymm10 <- dirty
-// ymm11 <- dirty
-// ymm15 <- dirty
-//
-// output arguments:
-// r10   <- alpha
-// r11   <- beta
-// r12  <- offset
-// r13   <- C
-// r14  <- 4*sdc*sizeof(double)
-// r15  <- dirty
-// ymm0 <- [d00 d10 d20 d30]
-// ymm1 <- [d01 d11 d21 d31]
-// ymm2 <- [d02 d12 d22 d32]
-// ymm3 <- [d03 d13 d23 d33]
-// ymm8  <- dirty
-// ymm9  <- dirty
-// ymm10 <- dirty
-// ymm11 <- dirty
-// ymm15 <- dirty
-
-#if MACRO_LEVEL>=1
-	.macro INNER_BLEND_SCALE_AB_4X4_GEN_LIB4
-#else
-	.p2align 4,,15
-	FUN_START(inner_blend_scale_ab_4x4_gen_lib4)
-#endif
-	
-	// alpha
-	vbroadcastsd	0(%r10), %ymm15
-
-	vblendpd	$ 0xa, %ymm1, %ymm0, %ymm8
-	vblendpd	$ 0x5, %ymm1, %ymm0, %ymm9
-	vblendpd	$ 0xa, %ymm3, %ymm2, %ymm10
-	vblendpd	$ 0x5, %ymm3, %ymm2, %ymm11
-
-	vblendpd	$ 0xc, %ymm10, %ymm8, %ymm0
-	vblendpd	$ 0x3, %ymm10, %ymm8, %ymm2
-	vblendpd	$ 0xc, %ymm11, %ymm9, %ymm1
-	vblendpd	$ 0x3, %ymm11, %ymm9, %ymm3
-
-	vmulpd		%ymm0, %ymm15, %ymm0
-	vmulpd		%ymm1, %ymm15, %ymm1
-	vmulpd		%ymm2, %ymm15, %ymm2
-	vmulpd		%ymm3, %ymm15, %ymm3
-
-	// beta
-	vbroadcastsd	0(%r11), %ymm15
-
-	vxorpd		%ymm14, %ymm14, %ymm14 // 0.0
-
-	vucomisd	%xmm15, %xmm14 // beta==0.0 ?
-	je			3f // end
-
-	cmpl	$ 0, %r12d
-	jg		0f
-
-	// offset==0
-
-	vmovapd		0(%r13), %ymm12
-	vfmadd231pd	%ymm12, %ymm15, %ymm0
-	vmovapd		32(%r13), %ymm12
-	vfmadd231pd	%ymm12, %ymm15, %ymm1
-	vmovapd		64(%r13), %ymm12
-	vfmadd231pd	%ymm12, %ymm15, %ymm2
-	vmovapd		96(%r13), %ymm12
-	vfmadd231pd	%ymm12, %ymm15, %ymm3
-
-	jmp		3f
-
-0:
-
-	movq	%r13, %r15 // C0
-	addq	%r14, %r15 // C1 <- C0 + 4*sdc*sizeof(double)
-
-	cmpl	$ 1, %r12d
-	jg		1f
-
-	// offset==1
-
-	vmovapd		0(%r13), %ymm12
-	vmovapd		0(%r15), %ymm14
-	vblendpd	$ 0x1, %ymm14, %ymm12, %ymm12
-	vmovapd		32(%r13), %ymm13
-	vmovapd		32(%r15), %ymm14
-	vblendpd	$ 0x1, %ymm14, %ymm13, %ymm13
-	vperm2f128	$ 0x01, %ymm12, %ymm12, %ymm14
-	vshufpd		$ 0x5, %ymm14, %ymm12, %ymm12
-	vperm2f128	$ 0x01, %ymm13, %ymm13, %ymm14
-	vshufpd		$ 0x5, %ymm14, %ymm13, %ymm13
-	vfmadd231pd	%ymm12, %ymm15, %ymm0
-	vfmadd231pd	%ymm13, %ymm15, %ymm1
-	vmovapd		64(%r13), %ymm12
-	vmovapd		64(%r15), %ymm14
-	vblendpd	$ 0x1, %ymm14, %ymm12, %ymm12
-	vmovapd		96(%r13), %ymm13
-	vmovapd		96(%r15), %ymm14
-	vblendpd	$ 0x1, %ymm14, %ymm13, %ymm13
-	vperm2f128	$ 0x01, %ymm12, %ymm12, %ymm14
-	vshufpd		$ 0x5, %ymm14, %ymm12, %ymm12
-	vperm2f128	$ 0x01, %ymm13, %ymm13, %ymm14
-	vshufpd		$ 0x5, %ymm14, %ymm13, %ymm13
-	vfmadd231pd	%ymm12, %ymm15, %ymm2
-	vfmadd231pd	%ymm13, %ymm15, %ymm3
-
-	jmp		3f
-
-1:
-
-	cmpl	$ 2, %r12d
-	jg		2f
-
-	// offset==2
-
-	vmovapd		0(%r13), %ymm12
-	vmovapd		0(%r15), %ymm14
-	vblendpd	$ 0x3, %ymm14, %ymm12, %ymm12
-	vmovapd		32(%r13), %ymm13
-	vmovapd		32(%r15), %ymm14
-	vblendpd	$ 0x3, %ymm14, %ymm13, %ymm13
-	vperm2f128	$ 0x01, %ymm12, %ymm12, %ymm12
-	vperm2f128	$ 0x01, %ymm13, %ymm13, %ymm13
-	vfmadd231pd	%ymm12, %ymm15, %ymm0
-	vfmadd231pd	%ymm13, %ymm15, %ymm1
-	vmovapd		64(%r13), %ymm12
-	vmovapd		64(%r15), %ymm14
-	vblendpd	$ 0x3, %ymm14, %ymm12, %ymm12
-	vmovapd		96(%r13), %ymm13
-	vmovapd		96(%r15), %ymm14
-	vblendpd	$ 0x3, %ymm14, %ymm13, %ymm13
-	vperm2f128	$ 0x01, %ymm12, %ymm12, %ymm12
-	vperm2f128	$ 0x01, %ymm13, %ymm13, %ymm13
-	vfmadd231pd	%ymm12, %ymm15, %ymm2
-	vfmadd231pd	%ymm13, %ymm15, %ymm3
-
-	jmp		3f
-
-2:
-
-	// offset==3
-
-	vmovapd		0(%r13), %ymm12
-	vmovapd		0(%r15), %ymm14
-	vblendpd	$ 0x7, %ymm14, %ymm12, %ymm12
-	vmovapd		32(%r13), %ymm13
-	vmovapd		32(%r15), %ymm14
-	vblendpd	$ 0x7, %ymm14, %ymm13, %ymm13
-	vperm2f128	$ 0x01, %ymm12, %ymm12, %ymm14
-	vshufpd		$ 0x5, %ymm12, %ymm14, %ymm12
-	vperm2f128	$ 0x01, %ymm13, %ymm13, %ymm14
-	vshufpd		$ 0x5, %ymm13, %ymm14, %ymm13
-	vfmadd231pd	%ymm12, %ymm15, %ymm0
-	vfmadd231pd	%ymm13, %ymm15, %ymm1
-	vmovapd		64(%r13), %ymm12
-	vmovapd		64(%r15), %ymm14
-	vblendpd	$ 0x7, %ymm14, %ymm12, %ymm12
-	vmovapd		96(%r13), %ymm13
-	vmovapd		96(%r15), %ymm14
-	vblendpd	$ 0x7, %ymm14, %ymm13, %ymm13
-	vperm2f128	$ 0x01, %ymm12, %ymm12, %ymm14
-	vshufpd		$ 0x5, %ymm12, %ymm14, %ymm12
-	vperm2f128	$ 0x01, %ymm13, %ymm13, %ymm14
-	vshufpd		$ 0x5, %ymm13, %ymm14, %ymm13
-	vfmadd231pd	%ymm12, %ymm15, %ymm2
-	vfmadd231pd	%ymm13, %ymm15, %ymm3
-
-3:
-
-#if MACRO_LEVEL>=1
-	.endm
-#else
-	ret
-
-	FUN_END(inner_blend_scale_ab_4x4_gen_lib4)
-#endif
-
-
-
-
-
-// common inner routine with file scope
-//
-// blender for alpha = 1.0 and beta = 1.0
-//
-// input arguments:
-// r10   <- C
-// ymm0 <- [d00 d11 d22 d33]
-// ymm1 <- [d01 d10 d23 d32]
-// ymm2 <- [d03 d12 d21 d30]
-// ymm3 <- [d02 d13 d20 d31]
-// ymm8  <- dirty
-// ymm9  <- dirty
-// ymm10 <- dirty
-// ymm11 <- dirty
-// ymm15 <- dirty
-//
-// output arguments:
-// r10   <- C
-// ymm0 <- [d00 d10 d20 d30]
-// ymm1 <- [d01 d11 d21 d31]
-// ymm2 <- [d02 d12 d22 d32]
-// ymm3 <- [d03 d13 d23 d33]
-// ymm8  <- dirty
-// ymm9  <- dirty
-// ymm10 <- dirty
-// ymm11 <- dirty
-// ymm15 <- dirty
-
-#if MACRO_LEVEL>=1
-	.macro INNER_BLEND_SCALE_M11_4X4_LIB4
-#else
-	.p2align 4,,15
-	FUN_START(inner_blend_scale_m11_4x4_lib4)
-#endif	
-
-	vblendpd	$ 0xa, %ymm1, %ymm0, %ymm8
-	vblendpd	$ 0x5, %ymm1, %ymm0, %ymm9
-	vblendpd	$ 0xa, %ymm3, %ymm2, %ymm10
-	vblendpd	$ 0x5, %ymm3, %ymm2, %ymm11
-
-	vblendpd	$ 0xc, %ymm10, %ymm8, %ymm0
-	vblendpd	$ 0x3, %ymm10, %ymm8, %ymm2
-	vblendpd	$ 0xc, %ymm11, %ymm9, %ymm1
-	vblendpd	$ 0x3, %ymm11, %ymm9, %ymm3
-
-	vmovapd		0(%r10), %ymm15
-	vsubpd		%ymm0, %ymm15, %ymm0
-	vmovapd		32(%r10), %ymm15
-	vsubpd		%ymm1, %ymm15, %ymm1
-	vmovapd		64(%r10), %ymm15
-	vsubpd		%ymm2, %ymm15, %ymm2
-	vmovapd		96(%r10), %ymm15
-	vsubpd		%ymm3, %ymm15, %ymm3
-
-#if MACRO_LEVEL>=1
-	.endm
-#else
-	ret
-
-	FUN_END(inner_blend_scale_m11_4x4_lib4)
 #endif
 
 
@@ -5680,6 +5467,8 @@ NAME:
 	vsubpd		%ymm15, %ymm12, %ymm15
 	vandpd		%ymm14, %ymm15, %ymm15
 
+	// TODO mask for cols instead of shifts ???
+
 	// shift D and sol for cols
 	cmpl	$ 0, %r15d
 	jle		0f
@@ -6848,6 +6637,10 @@ NAME:
 	movq	ARG7, %r13 // C
 	movq	ARG8, %r14 // sdc
 	sall	$ 5, %r14d // 4*sdc*sizeof(double)
+	movq	ARG12, %r15 // m0
+	movq	ARG13, %rax // m1
+	movq	ARG14, %rbx // n0
+	movq	ARG15, %rbp // n1
 
 #if MACRO_LEVEL>=1
 	INNER_SCALE_AB_4X4_GEN_LIB4
@@ -7067,6 +6860,10 @@ NAME:
 	movq	ARG9, %r13 // C
 	movq	ARG10, %r14 // sdc
 	sall	$ 5, %r14d // 4*sdc*sizeof(double)
+	movq	ARG14, %r15 // m0
+	movq	ARG15, %rax // m1
+	movq	ARG16, %rbx // n0
+	movq	ARG17, %rbp // n1
 
 #if MACRO_LEVEL>=1
 	INNER_SCALE_AB_4X4_GEN_LIB4
@@ -7304,6 +7101,10 @@ NAME:
 	movq	ARG9, %r13 // C
 	movq	ARG10, %r14 // sdc
 	sall	$ 5, %r14d // 4*sdc*sizeof(double)
+	movq	ARG14, %r15 // m0
+	movq	ARG15, %rax // m1
+	movq	ARG16, %rbx // n0
+	movq	ARG17, %rbp // n1
 
 #if MACRO_LEVEL>=1
 	INNER_SCALE_AB_4X4_GEN_LIB4
@@ -7644,6 +7445,10 @@ NAME:
 	movq	ARG7, %r13 // C
 	movq	ARG8, %r14 // sdc
 	sall	$ 5, %r14d // 4*sdc*sizeof(double)
+	movq	ARG12, %r15 // m0
+	movq	ARG13, %rax // m1
+	movq	ARG14, %rbx // n0
+	movq	ARG15, %rbp // n1
 
 #if MACRO_LEVEL>=1
 	INNER_SCALE_AB_4X4_GEN_LIB4
@@ -7841,6 +7646,10 @@ NAME:
 	movq	ARG7, %r13 // C
 	movq	ARG8, %r14 // sdc
 	sall	$ 5, %r14d // 4*sdc*sizeof(double)
+	movq	ARG12, %r15 // m0
+	movq	ARG13, %rax // m1
+	movq	ARG14, %rbx // n0
+	movq	ARG15, %rbp // n1
 
 #if MACRO_LEVEL>=1
 	INNER_SCALE_AB_4X4_GEN_LIB4
