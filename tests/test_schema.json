@@ -101,6 +101,20 @@
         "routines": [
           "gemv"
         ]
+      },
+      "symv": {
+        "testclass_src": "symv.c",
+        "flags":{},
+        "routines": [
+          "symv_l"
+        ]
+      },
+      "symv_mn": {
+        "testclass_src": "symv_mn.c",
+        "flags":{},
+        "routines": [
+          "symv_l_mn"
+        ]
       }
     },
     "blas3": {

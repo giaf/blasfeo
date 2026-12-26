@@ -81,3 +81,8 @@
 #define GECP_REF blasfeo_ref_sgecp
 #define PACK_MAT_REF blasfeo_ref_pack_smat
 #define PRINT_MAT_REF blasfeo_ref_print_smat
+
+#define VEC blasfeo_svec
+#define ALLOCATE_VEC blasfeo_allocate_svec
+#define FREE_VEC blasfeo_free_svec
+#define VECEL BLASFEO_SVECEL

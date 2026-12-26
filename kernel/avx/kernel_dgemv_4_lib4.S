@@ -940,12 +940,13 @@ NAME:
 	FUN_START(inner_edge_dsymv_add_nt_4_gen_lib4)
 #endif
 
+	// number of rows in the triangle: min(kmax, 4-offA)
 	movl	$ 4, %eax
+	subl	%r15d, %eax
 	cmpl	%eax, %r10d
 	jge		0f
 	movl	%r10d, %eax
 0:
-	subl	%r15d, %eax
 
 	vcvtsi2sd	%eax, %xmm14, %xmm14
 #if defined(OS_LINUX) | defined(OS_WINDOWS)
@@ -4106,8 +4107,8 @@ NAME:
 
 
 
-//                                1      2              3         4          5        6           7
-// void kernel_dsymv_l_4_gen_lib4(int k, double *alpha, int offA, double *A, int sda, double *x, double *z);
+//                                1      2              3         4          5        6            7            8
+// void kernel_dsymv_l_4_gen_lib4(int k, double *alpha, int offA, double *A, int sda, double *x_n, double *z_n, int km);
 
 	.p2align 4,,15
 	GLOB_FUN_START(kernel_dsymv_l_4_gen_lib4)
@@ -4126,15 +4127,27 @@ NAME:
 	vbroadcastsd 0(%r10), %ymm15
 
 	movq	ARG6, %r10 // x_n
+	movl	ARG8, %r11d // km
 
+	// only the first km entries of x_n are referenced, the others are set to zero
 	vbroadcastsd 0(%r10), %ymm6
 	vmulpd		%ymm15, %ymm6, %ymm6
+	vxorpd		%ymm7, %ymm7, %ymm7
+	vxorpd		%ymm8, %ymm8, %ymm8
+	vxorpd		%ymm9, %ymm9, %ymm9
+	cmpl	$ 1, %r11d
+	jle		0f
 	vbroadcastsd 8(%r10), %ymm7
 	vmulpd		%ymm15, %ymm7, %ymm7
+	cmpl	$ 2, %r11d
+	jle		0f
 	vbroadcastsd 16(%r10), %ymm8
 	vmulpd		%ymm15, %ymm8, %ymm8
+	cmpl	$ 3, %r11d
+	jle		0f
 	vbroadcastsd 24(%r10), %ymm9
 	vmulpd		%ymm15, %ymm9, %ymm9
+0:
 
 
 	// inner edge dsyrk & kernel dgemv nt

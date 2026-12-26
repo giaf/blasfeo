@@ -43,6 +43,8 @@
     "REFERENCE"
   ],
   "routines": [
+    "symv_l",
+    "symv_l_mn",
     "gemm_nn",
     "gemm_nt",
     "gemm_tn",
