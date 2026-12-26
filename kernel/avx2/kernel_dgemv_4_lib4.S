@@ -470,6 +470,312 @@ NAME:
 
 
 
+#if MACRO_LEVEL>=2
+	.macro INNER_KERNEL_GEMV_ADD_T_3_LIB4
+#else
+	.p2align 4,,15
+	FUN_START(inner_kernel_gemv_add_t_3_lib4)
+#endif
+
+	cmpl	$ 0, %r10d
+	jle		2f // return
+
+	cmpl	$ 4, %r10d
+	jl		0f // clean-up loop
+
+	// main loop
+	.p2align 3
+1: // main loop
+
+	vmovupd	0(%r13), %ymm12
+
+	vmovapd	0(%r11), %ymm8
+	vfmadd231pd	%ymm8, %ymm12, %ymm0
+
+	subl	$ 4, %r10d
+
+	vmovapd	32(%r11), %ymm8
+	vfmadd231pd	%ymm8, %ymm12, %ymm1
+
+	vmovapd	64(%r11), %ymm8
+	vfmadd231pd	%ymm8, %ymm12, %ymm2
+
+	addq	%r12, %r11
+	addq	$ 32, %r13
+
+	cmpl	$ 3, %r10d
+
+	jg		1b // main loop
+
+
+	// consider clean-up
+	cmpl	$ 0, %r10d
+	jle		2f // return
+
+0: // clean-up
+
+	vcvtsi2sd	%r10d, %xmm14, %xmm14
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovupd		.LC02(%rip), %ymm13
+#elif defined(OS_MAC)
+	vmovupd		LC02(%rip), %ymm13
+#endif
+	vmovddup	%xmm14, %xmm14
+	vinsertf128	$ 1, %xmm14, %ymm14, %ymm14
+	vsubpd		%ymm14, %ymm13, %ymm14
+
+	vmaskmovpd	0(%r13), %ymm14, %ymm12
+
+	vmaskmovpd	0(%r11), %ymm14, %ymm8
+	vfmadd231pd	%ymm8, %ymm12, %ymm0
+
+	vmaskmovpd	32(%r11), %ymm14, %ymm8
+	vfmadd231pd	%ymm8, %ymm12, %ymm1
+
+	vmaskmovpd	64(%r11), %ymm14, %ymm8
+	vfmadd231pd	%ymm8, %ymm12, %ymm2
+
+	sall	$ 3, %r10d
+//	movslq	%r10d, %r10
+	addq	%r10, %r11
+	addq	%r10, %r13
+	xorl	%r10d, %r10d
+
+
+2: // return
+
+#if MACRO_LEVEL>=2
+	.endm
+#else
+	ret
+
+	FUN_END(inner_kernel_gemv_add_t_3_lib4)
+#endif
+
+
+
+
+
+#if MACRO_LEVEL>=2
+	.macro INNER_KERNEL_GEMV_ADD_T_2_LIB4
+#else
+	.p2align 4,,15
+	FUN_START(inner_kernel_gemv_add_t_2_lib4)
+#endif
+
+	cmpl	$ 0, %r10d
+	jle		2f // return
+
+	cmpl	$ 4, %r10d
+	jl		0f // clean-up loop
+
+	// main loop
+	.p2align 3
+1: // main loop
+
+	vmovupd	0(%r13), %ymm12
+
+	vmovapd	0(%r11), %ymm8
+	vfmadd231pd	%ymm8, %ymm12, %ymm0
+
+	subl	$ 4, %r10d
+
+	vmovapd	32(%r11), %ymm8
+	vfmadd231pd	%ymm8, %ymm12, %ymm1
+
+	addq	%r12, %r11
+	addq	$ 32, %r13
+
+	cmpl	$ 3, %r10d
+
+	jg		1b // main loop
+
+
+	// consider clean-up
+	cmpl	$ 0, %r10d
+	jle		2f // return
+
+0: // clean-up
+
+	vcvtsi2sd	%r10d, %xmm14, %xmm14
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovupd		.LC02(%rip), %ymm13
+#elif defined(OS_MAC)
+	vmovupd		LC02(%rip), %ymm13
+#endif
+	vmovddup	%xmm14, %xmm14
+	vinsertf128	$ 1, %xmm14, %ymm14, %ymm14
+	vsubpd		%ymm14, %ymm13, %ymm14
+
+	vmaskmovpd	0(%r13), %ymm14, %ymm12
+
+	vmaskmovpd	0(%r11), %ymm14, %ymm8
+	vfmadd231pd	%ymm8, %ymm12, %ymm0
+
+	vmaskmovpd	32(%r11), %ymm14, %ymm8
+	vfmadd231pd	%ymm8, %ymm12, %ymm1
+
+	sall	$ 3, %r10d
+//	movslq	%r10d, %r10
+	addq	%r10, %r11
+	addq	%r10, %r13
+	xorl	%r10d, %r10d
+
+
+2: // return
+
+#if MACRO_LEVEL>=2
+	.endm
+#else
+	ret
+
+	FUN_END(inner_kernel_gemv_add_t_2_lib4)
+#endif
+
+
+
+
+
+#if MACRO_LEVEL>=2
+	.macro INNER_KERNEL_GEMV_ADD_T_1_LIB4
+#else
+	.p2align 4,,15
+	FUN_START(inner_kernel_gemv_add_t_1_lib4)
+#endif
+
+	cmpl	$ 0, %r10d
+	jle		2f // return
+
+	cmpl	$ 4, %r10d
+	jl		0f // clean-up loop
+
+	// main loop
+	.p2align 3
+1: // main loop
+
+	vmovupd	0(%r13), %ymm12
+
+	vmovapd	0(%r11), %ymm8
+	vfmadd231pd	%ymm8, %ymm12, %ymm0
+
+	subl	$ 4, %r10d
+
+	addq	%r12, %r11
+	addq	$ 32, %r13
+
+	cmpl	$ 3, %r10d
+
+	jg		1b // main loop
+
+
+	// consider clean-up
+	cmpl	$ 0, %r10d
+	jle		2f // return
+
+0: // clean-up
+
+	vcvtsi2sd	%r10d, %xmm14, %xmm14
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovupd		.LC02(%rip), %ymm13
+#elif defined(OS_MAC)
+	vmovupd		LC02(%rip), %ymm13
+#endif
+	vmovddup	%xmm14, %xmm14
+	vinsertf128	$ 1, %xmm14, %ymm14, %ymm14
+	vsubpd		%ymm14, %ymm13, %ymm14
+
+	vmaskmovpd	0(%r13), %ymm14, %ymm12
+
+	vmaskmovpd	0(%r11), %ymm14, %ymm8
+	vfmadd231pd	%ymm8, %ymm12, %ymm0
+
+	sall	$ 3, %r10d
+//	movslq	%r10d, %r10
+	addq	%r10, %r11
+	addq	%r10, %r13
+	xorl	%r10d, %r10d
+
+
+2: // return
+
+#if MACRO_LEVEL>=2
+	.endm
+#else
+	ret
+
+	FUN_END(inner_kernel_gemv_add_t_1_lib4)
+#endif
+
+
+
+
+
+#if MACRO_LEVEL>=2
+	.macro INNER_KERNEL_GEMV_ADD_T_4_VS_LIB4
+#else
+	.p2align 4,,15
+	FUN_START(inner_kernel_gemv_add_t_4_vs_lib4)
+#endif
+
+	cmpl	$ 1, %r15d
+	jg		100f
+
+#if MACRO_LEVEL>=2
+	INNER_KERNEL_GEMV_ADD_T_1_LIB4
+#else
+	CALL(inner_kernel_gemv_add_t_1_lib4)
+#endif
+
+	jmp		103f
+
+100:
+
+	cmpl	$ 2, %r15d
+	jg		101f
+
+#if MACRO_LEVEL>=2
+	INNER_KERNEL_GEMV_ADD_T_2_LIB4
+#else
+	CALL(inner_kernel_gemv_add_t_2_lib4)
+#endif
+
+	jmp		103f
+
+101:
+
+	cmpl	$ 3, %r15d
+	jg		102f
+
+#if MACRO_LEVEL>=2
+	INNER_KERNEL_GEMV_ADD_T_3_LIB4
+#else
+	CALL(inner_kernel_gemv_add_t_3_lib4)
+#endif
+
+	jmp		103f
+
+102:
+
+#if MACRO_LEVEL>=2
+	INNER_KERNEL_GEMV_ADD_T_4_LIB4
+#else
+	CALL(inner_kernel_gemv_add_t_4_lib4)
+#endif
+
+103:
+
+#if MACRO_LEVEL>=2
+	.endm
+#else
+	ret
+
+	FUN_END(inner_kernel_gemv_add_t_4_vs_lib4)
+#endif
+
+
+
+
+
 // common inner routine with file scope
 //
 // input arguments:
@@ -709,10 +1015,10 @@ NAME:
 
 	vmovapd	0(%r11), %ymm8
 	vfmadd231pd	%ymm8, %ymm12, %ymm0
-	
+
 	vmovapd	32(%r11), %ymm8
 	vfmadd231pd	%ymm8, %ymm12, %ymm1
-	
+
 	vmovapd	64(%r11), %ymm8
 	vfmadd231pd	%ymm8, %ymm12, %ymm2
 
@@ -721,10 +1027,10 @@ NAME:
 
 	addq	$ 32, %r13 // x + 4
 	addq	%r12, %r11 // A + bs*sda
-		
+
 	addl	%r14d, %r10d
 	subl	$ 4, %r10d // kmax - (4-offA)
-	
+
 0: // return
 
 #if MACRO_LEVEL>=1
@@ -733,6 +1039,258 @@ NAME:
 	ret
 
 	FUN_END(inner_edge_gemv_add_t_4_lib4)
+#endif
+
+
+
+
+
+#if MACRO_LEVEL>=1
+	.macro INNER_EDGE_GEMV_ADD_T_3_LIB4
+#else
+	.p2align 4,,15
+	FUN_START(inner_edge_gemv_add_t_3_lib4)
+#endif
+
+	cmpl	$ 0, %r14d
+	jle		0f // return
+
+	movl	%r14d, %r15d
+	sall	$ 3, %r15d // offA*sizeof(double)
+
+	subq	%r15, %r11 // A - offA
+	subq	%r15, %r13 // x - offA
+
+	movl	%r10d, %r15d // kmax
+	addl	%r14d, %r15d // kmax + offA
+
+	vcvtsi2sd	%r14d, %xmm14, %xmm14 // offA
+	vcvtsi2sd	%r15d, %xmm15, %xmm15 // offA + kmax
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovupd		.LC02(%rip), %ymm13
+#elif defined(OS_MAC)
+	vmovupd		LC02(%rip), %ymm13
+#endif
+	vmovddup	%xmm14, %xmm14
+	vmovddup	%xmm15, %xmm15
+	vinsertf128	$ 1, %xmm14, %ymm14, %ymm14
+	vinsertf128	$ 1, %xmm15, %ymm15, %ymm15
+	vsubpd		%ymm13, %ymm14, %ymm14
+	vsubpd		%ymm15, %ymm13, %ymm15
+	vandpd		%ymm15, %ymm14, %ymm14
+
+	vmaskmovpd	0(%r13), %ymm14, %ymm12
+
+	vmovapd	0(%r11), %ymm8
+	vfmadd231pd	%ymm8, %ymm12, %ymm0
+
+	vmovapd	32(%r11), %ymm8
+	vfmadd231pd	%ymm8, %ymm12, %ymm1
+
+	vmovapd	64(%r11), %ymm8
+	vfmadd231pd	%ymm8, %ymm12, %ymm2
+
+	addq	$ 32, %r13 // x + 4
+	addq	%r12, %r11 // A + bs*sda
+
+	addl	%r14d, %r10d
+	subl	$ 4, %r10d // kmax - (4-offA)
+
+0: // return
+
+#if MACRO_LEVEL>=1
+	.endm
+#else
+	ret
+
+	FUN_END(inner_edge_gemv_add_t_3_lib4)
+#endif
+
+
+
+
+
+#if MACRO_LEVEL>=1
+	.macro INNER_EDGE_GEMV_ADD_T_2_LIB4
+#else
+	.p2align 4,,15
+	FUN_START(inner_edge_gemv_add_t_2_lib4)
+#endif
+
+	cmpl	$ 0, %r14d
+	jle		0f // return
+
+	movl	%r14d, %r15d
+	sall	$ 3, %r15d // offA*sizeof(double)
+
+	subq	%r15, %r11 // A - offA
+	subq	%r15, %r13 // x - offA
+
+	movl	%r10d, %r15d // kmax
+	addl	%r14d, %r15d // kmax + offA
+
+	vcvtsi2sd	%r14d, %xmm14, %xmm14 // offA
+	vcvtsi2sd	%r15d, %xmm15, %xmm15 // offA + kmax
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovupd		.LC02(%rip), %ymm13
+#elif defined(OS_MAC)
+	vmovupd		LC02(%rip), %ymm13
+#endif
+	vmovddup	%xmm14, %xmm14
+	vmovddup	%xmm15, %xmm15
+	vinsertf128	$ 1, %xmm14, %ymm14, %ymm14
+	vinsertf128	$ 1, %xmm15, %ymm15, %ymm15
+	vsubpd		%ymm13, %ymm14, %ymm14
+	vsubpd		%ymm15, %ymm13, %ymm15
+	vandpd		%ymm15, %ymm14, %ymm14
+
+	vmaskmovpd	0(%r13), %ymm14, %ymm12
+
+	vmovapd	0(%r11), %ymm8
+	vfmadd231pd	%ymm8, %ymm12, %ymm0
+
+	vmovapd	32(%r11), %ymm8
+	vfmadd231pd	%ymm8, %ymm12, %ymm1
+
+	addq	$ 32, %r13 // x + 4
+	addq	%r12, %r11 // A + bs*sda
+
+	addl	%r14d, %r10d
+	subl	$ 4, %r10d // kmax - (4-offA)
+
+0: // return
+
+#if MACRO_LEVEL>=1
+	.endm
+#else
+	ret
+
+	FUN_END(inner_edge_gemv_add_t_2_lib4)
+#endif
+
+
+
+
+
+#if MACRO_LEVEL>=1
+	.macro INNER_EDGE_GEMV_ADD_T_1_LIB4
+#else
+	.p2align 4,,15
+	FUN_START(inner_edge_gemv_add_t_1_lib4)
+#endif
+
+	cmpl	$ 0, %r14d
+	jle		0f // return
+
+	movl	%r14d, %r15d
+	sall	$ 3, %r15d // offA*sizeof(double)
+
+	subq	%r15, %r11 // A - offA
+	subq	%r15, %r13 // x - offA
+
+	movl	%r10d, %r15d // kmax
+	addl	%r14d, %r15d // kmax + offA
+
+	vcvtsi2sd	%r14d, %xmm14, %xmm14 // offA
+	vcvtsi2sd	%r15d, %xmm15, %xmm15 // offA + kmax
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovupd		.LC02(%rip), %ymm13
+#elif defined(OS_MAC)
+	vmovupd		LC02(%rip), %ymm13
+#endif
+	vmovddup	%xmm14, %xmm14
+	vmovddup	%xmm15, %xmm15
+	vinsertf128	$ 1, %xmm14, %ymm14, %ymm14
+	vinsertf128	$ 1, %xmm15, %ymm15, %ymm15
+	vsubpd		%ymm13, %ymm14, %ymm14
+	vsubpd		%ymm15, %ymm13, %ymm15
+	vandpd		%ymm15, %ymm14, %ymm14
+
+	vmaskmovpd	0(%r13), %ymm14, %ymm12
+
+	vmovapd	0(%r11), %ymm8
+	vfmadd231pd	%ymm8, %ymm12, %ymm0
+
+	addq	$ 32, %r13 // x + 4
+	addq	%r12, %r11 // A + bs*sda
+
+	addl	%r14d, %r10d
+	subl	$ 4, %r10d // kmax - (4-offA)
+
+0: // return
+
+#if MACRO_LEVEL>=1
+	.endm
+#else
+	ret
+
+	FUN_END(inner_edge_gemv_add_t_1_lib4)
+#endif
+
+
+
+
+
+#if MACRO_LEVEL>=1
+	.macro INNER_EDGE_GEMV_ADD_T_4_VS_LIB4
+#else
+	.p2align 4,,15
+	FUN_START(inner_edge_gemv_add_t_4_vs_lib4)
+#endif
+
+	cmpl	$ 1, %r15d
+	jg		100f
+
+#if MACRO_LEVEL>=1
+	INNER_EDGE_GEMV_ADD_T_1_LIB4
+#else
+	CALL(inner_edge_gemv_add_t_1_lib4)
+#endif
+
+	jmp		103f
+
+100:
+
+	cmpl	$ 2, %r15d
+	jg		101f
+
+#if MACRO_LEVEL>=1
+	INNER_EDGE_GEMV_ADD_T_2_LIB4
+#else
+	CALL(inner_edge_gemv_add_t_2_lib4)
+#endif
+
+	jmp		103f
+
+101:
+
+	cmpl	$ 3, %r15d
+	jg		102f
+
+#if MACRO_LEVEL>=1
+	INNER_EDGE_GEMV_ADD_T_3_LIB4
+#else
+	CALL(inner_edge_gemv_add_t_3_lib4)
+#endif
+
+	jmp		103f
+
+102:
+
+#if MACRO_LEVEL>=1
+	INNER_EDGE_GEMV_ADD_T_4_LIB4
+#else
+	CALL(inner_edge_gemv_add_t_4_lib4)
+#endif
+
+103:
+
+#if MACRO_LEVEL>=1
+	.endm
+#else
+	ret
+
+	FUN_END(inner_edge_gemv_add_t_4_vs_lib4)
 #endif
 
 
@@ -2821,16 +3379,20 @@ NAME:
 	movq	ARG6, %r13  // x
 	movq	ARG3, %r14 // offA
 
+	movq	ARG10, %r15 // km
+
 #if MACRO_LEVEL>=1
-	INNER_EDGE_GEMV_ADD_T_4_LIB4
+	INNER_EDGE_GEMV_ADD_T_4_VS_LIB4
 #else
-	CALL(inner_edge_gemv_add_t_4_lib4)
+	CALL(inner_edge_gemv_add_t_4_vs_lib4)
 #endif
 
+	movq	ARG10, %r15 // km
+
 #if MACRO_LEVEL>=2
-	INNER_KERNEL_GEMV_ADD_T_4_LIB4
+	INNER_KERNEL_GEMV_ADD_T_4_VS_LIB4
 #else
-	CALL(inner_kernel_gemv_add_t_4_lib4)
+	CALL(inner_kernel_gemv_add_t_4_vs_lib4)
 #endif
 
 

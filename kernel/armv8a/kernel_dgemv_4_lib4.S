@@ -1026,6 +1026,7 @@ _ ## NAME:
 
 
 
+#if 0 // TODO proper vs inner kernel !!!!!!!!!!!!!!!!
 //                               w0        x1             w2        x3         w4       x5         x6            x7         sp+0       sp+8
 // void kernel_dgemv_t_4_vs_lib4(int kmax, double *alpha, int offA, double *A, int sda, double *x, double *beta, double *y, double *z, int m1)
 
@@ -1093,6 +1094,7 @@ _ ## NAME:
 	ret
 
 	FUN_END(kernel_dgemv_t_4_vs_lib4)
+#endif
 
 
 

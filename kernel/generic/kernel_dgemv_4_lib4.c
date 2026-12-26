@@ -180,42 +180,42 @@ void kernel_dgemv_t_4_lib4(int kmax, double *alpha, int offA, double *A, int sda
 	{
 
 	const int bs  = 4;
-	
+
 	int k, kend;
-	
+
 	double
 		x_0, x_1, x_2, x_3;
-	
+
 	double yy[4] = {0.0, 0.0, 0.0, 0.0};
-	
+
 	k=0;
 	if(offA!=0) // 1, 2, 3
 		{
 		kend = 4-offA<kmax ? 4-offA : kmax;
 		for(; k<kend; k++)
 			{
-			
+
 			x_0 = x[0];
-		
+
 			yy[0] += A[0+bs*0] * x_0;
 			yy[1] += A[0+bs*1] * x_0;
 			yy[2] += A[0+bs*2] * x_0;
 			yy[3] += A[0+bs*3] * x_0;
-		
+
 			A += 1;
 			x += 1;
-			
+
 			}
 		A += bs*(sda-1);
 		}
 	for(; k<kmax-bs+1; k+=bs)
 		{
-		
+
 		x_0 = x[0];
 		x_1 = x[1];
 		x_2 = x[2];
 		x_3 = x[3];
-		
+
 		yy[0] += A[0+bs*0] * x_0;
 		yy[1] += A[0+bs*1] * x_0;
 		yy[2] += A[0+bs*2] * x_0;
@@ -235,24 +235,24 @@ void kernel_dgemv_t_4_lib4(int kmax, double *alpha, int offA, double *A, int sda
 		yy[1] += A[3+bs*1] * x_3;
 		yy[2] += A[3+bs*2] * x_3;
 		yy[3] += A[3+bs*3] * x_3;
-		
+
 		A += sda*bs;
 		x += 4;
 
 		}
 	for(; k<kmax; k++)
 		{
-		
+
 		x_0 = x[0];
-	
+
 		yy[0] += A[0+bs*0] * x_0;
 		yy[1] += A[0+bs*1] * x_0;
 		yy[2] += A[0+bs*2] * x_0;
 		yy[3] += A[0+bs*3] * x_0;
-	
+
 		A += 1;
 		x += 1;
-		
+
 		}
 
 	if(beta[0]==0.0)
@@ -277,29 +277,285 @@ void kernel_dgemv_t_4_lib4(int kmax, double *alpha, int offA, double *A, int sda
 
 
 
-
-#if defined(TARGET_GENERIC) || defined(TARGET_X64_AMD_BULLDOZER) || defined(TARGET_ARMV7A_ARM_CORTEX_A15) || defined(TARGET_ARMV7A_ARM_CORTEX_A7) || defined(TARGET_ARMV7A_ARM_CORTEX_A9) //|| defined(TARGET_ARMV8A_ARM_CORTEX_A57) || defined(TARGET_ARMV8A_ARM_CORTEX_A53)
-void kernel_dgemv_t_4_vs_lib4(int kmax, double *alpha, int offA, double *A, int sda, double *x, double *beta, double *y, double *z, int m1)
+static void kernel_dgemv_t_3_lib4(int kmax, double *alpha, int offA, double *A, int sda, double *x, double *beta, double *y, double *z)
 	{
 
-	const int bs = 4;
+	const int bs  = 4;
 
-	double yy[4] = {0.0, 0.0, 0.0, 0.0};
+	int k, kend;
 
-	double beta1 = 0.0;
+	double
+		x_0, x_1, x_2, x_3;
 
-	kernel_dgemv_t_4_lib4(kmax, alpha, offA, A, sda, x, &beta1, yy, yy);
-	
-	z[0] = yy[0] + beta[0]*y[0];
-	if(m1<2) return;
-	z[1] = yy[1] + beta[0]*y[1];
-	if(m1<3) return;
-	z[2] = yy[2] + beta[0]*y[2];
-	if(m1<4) return;
-	z[3] = yy[3] + beta[0]*y[3];
+	double yy[4] = {0.0, 0.0, 0.0};
+
+	k=0;
+	if(offA!=0) // 1, 2, 3
+		{
+		kend = 4-offA<kmax ? 4-offA : kmax;
+		for(; k<kend; k++)
+			{
+
+			x_0 = x[0];
+
+			yy[0] += A[0+bs*0] * x_0;
+			yy[1] += A[0+bs*1] * x_0;
+			yy[2] += A[0+bs*2] * x_0;
+
+			A += 1;
+			x += 1;
+
+			}
+		A += bs*(sda-1);
+		}
+	for(; k<kmax-bs+1; k+=bs)
+		{
+
+		x_0 = x[0];
+		x_1 = x[1];
+		x_2 = x[2];
+		x_3 = x[3];
+
+		yy[0] += A[0+bs*0] * x_0;
+		yy[1] += A[0+bs*1] * x_0;
+		yy[2] += A[0+bs*2] * x_0;
+
+		yy[0] += A[1+bs*0] * x_1;
+		yy[1] += A[1+bs*1] * x_1;
+		yy[2] += A[1+bs*2] * x_1;
+
+		yy[0] += A[2+bs*0] * x_2;
+		yy[1] += A[2+bs*1] * x_2;
+		yy[2] += A[2+bs*2] * x_2;
+
+		yy[0] += A[3+bs*0] * x_3;
+		yy[1] += A[3+bs*1] * x_3;
+		yy[2] += A[3+bs*2] * x_3;
+
+		A += sda*bs;
+		x += 4;
+
+		}
+	for(; k<kmax; k++)
+		{
+
+		x_0 = x[0];
+
+		yy[0] += A[0+bs*0] * x_0;
+		yy[1] += A[0+bs*1] * x_0;
+		yy[2] += A[0+bs*2] * x_0;
+
+		A += 1;
+		x += 1;
+
+		}
+
+	if(beta[0]==0.0)
+		{
+		z[0] = alpha[0]*yy[0];
+		z[1] = alpha[0]*yy[1];
+		z[2] = alpha[0]*yy[2];
+		}
+	else
+		{
+		z[0] = alpha[0]*yy[0] + beta[0]*y[0];
+		z[1] = alpha[0]*yy[1] + beta[0]*y[1];
+		z[2] = alpha[0]*yy[2] + beta[0]*y[2];
+		}
 
 	return;
 
+	}
+
+
+
+static void kernel_dgemv_t_2_lib4(int kmax, double *alpha, int offA, double *A, int sda, double *x, double *beta, double *y, double *z)
+	{
+
+	const int bs  = 4;
+
+	int k, kend;
+
+	double
+		x_0, x_1, x_2, x_3;
+
+	double yy[4] = {0.0, 0.0};
+
+	k=0;
+	if(offA!=0) // 1, 2, 3
+		{
+		kend = 4-offA<kmax ? 4-offA : kmax;
+		for(; k<kend; k++)
+			{
+
+			x_0 = x[0];
+
+			yy[0] += A[0+bs*0] * x_0;
+			yy[1] += A[0+bs*1] * x_0;
+
+			A += 1;
+			x += 1;
+
+			}
+		A += bs*(sda-1);
+		}
+	for(; k<kmax-bs+1; k+=bs)
+		{
+
+		x_0 = x[0];
+		x_1 = x[1];
+		x_2 = x[2];
+		x_3 = x[3];
+
+		yy[0] += A[0+bs*0] * x_0;
+		yy[1] += A[0+bs*1] * x_0;
+
+		yy[0] += A[1+bs*0] * x_1;
+		yy[1] += A[1+bs*1] * x_1;
+
+		yy[0] += A[2+bs*0] * x_2;
+		yy[1] += A[2+bs*1] * x_2;
+
+		yy[0] += A[3+bs*0] * x_3;
+		yy[1] += A[3+bs*1] * x_3;
+
+		A += sda*bs;
+		x += 4;
+
+		}
+	for(; k<kmax; k++)
+		{
+
+		x_0 = x[0];
+
+		yy[0] += A[0+bs*0] * x_0;
+		yy[1] += A[0+bs*1] * x_0;
+
+		A += 1;
+		x += 1;
+
+		}
+
+	if(beta[0]==0.0)
+		{
+		z[0] = alpha[0]*yy[0];
+		z[1] = alpha[0]*yy[1];
+		}
+	else
+		{
+		z[0] = alpha[0]*yy[0] + beta[0]*y[0];
+		z[1] = alpha[0]*yy[1] + beta[0]*y[1];
+		}
+
+	return;
+
+	}
+
+
+
+
+static void kernel_dgemv_t_1_lib4(int kmax, double *alpha, int offA, double *A, int sda, double *x, double *beta, double *y, double *z)
+	{
+
+	const int bs  = 4;
+
+	int k, kend;
+
+	double
+		x_0, x_1, x_2, x_3;
+
+	double yy[4] = {0.0};
+
+	k=0;
+	if(offA!=0) // 1, 2, 3
+		{
+		kend = 4-offA<kmax ? 4-offA : kmax;
+		for(; k<kend; k++)
+			{
+
+			x_0 = x[0];
+
+			yy[0] += A[0+bs*0] * x_0;
+
+			A += 1;
+			x += 1;
+
+			}
+		A += bs*(sda-1);
+		}
+	for(; k<kmax-bs+1; k+=bs)
+		{
+
+		x_0 = x[0];
+		x_1 = x[1];
+		x_2 = x[2];
+		x_3 = x[3];
+
+		yy[0] += A[0+bs*0] * x_0;
+
+		yy[0] += A[1+bs*0] * x_1;
+
+		yy[0] += A[2+bs*0] * x_2;
+
+		yy[0] += A[3+bs*0] * x_3;
+
+		A += sda*bs;
+		x += 4;
+
+		}
+	for(; k<kmax; k++)
+		{
+
+		x_0 = x[0];
+
+		yy[0] += A[0+bs*0] * x_0;
+
+		A += 1;
+		x += 1;
+
+		}
+
+	if(beta[0]==0.0)
+		{
+		z[0] = alpha[0]*yy[0];
+		}
+	else
+		{
+		z[0] = alpha[0]*yy[0] + beta[0]*y[0];
+		}
+
+	return;
+
+	}
+
+
+
+
+#if defined(TARGET_GENERIC) || defined(TARGET_X64_AMD_BULLDOZER) || defined(TARGET_ARMV7A_ARM_CORTEX_A15) || defined(TARGET_ARMV7A_ARM_CORTEX_A7) || defined(TARGET_ARMV7A_ARM_CORTEX_A9) || defined(TARGET_ARMV8A_ARM_CORTEX_A57) || defined(TARGET_ARMV8A_ARM_CORTEX_A53)
+void kernel_dgemv_t_4_vs_lib4(int kmax, double *alpha, int offA, double *A, int sda, double *x, double *beta, double *y, double *z, int m1)
+	{
+
+	if(m1<=0)
+		return;
+
+	if(m1==1)
+		{
+		kernel_dgemv_t_1_lib4(kmax, alpha, offA, A, sda, x, beta, y, z);
+		}
+	else if(m1==2)
+		{
+		kernel_dgemv_t_2_lib4(kmax, alpha, offA, A, sda, x, beta, y, z);
+		}
+	else if(m1==3)
+		{
+		kernel_dgemv_t_3_lib4(kmax, alpha, offA, A, sda, x, beta, y, z);
+		}
+	else
+		{
+		kernel_dgemv_t_4_lib4(kmax, alpha, offA, A, sda, x, beta, y, z);
+		}
+
+	return;
 
 	}
 #endif
