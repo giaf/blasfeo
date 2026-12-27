@@ -976,6 +976,383 @@ NAME:
 
 
 
+#if MACRO_LEVEL>=2
+	.macro INNER_KERNEL_GEMV_ADD_NT_3_LIB4
+#else
+	.p2align 4,,15
+	FUN_START(inner_kernel_gemv_add_nt_3_lib4)
+#endif
+
+	cmpl	$ 0, %r10d
+	jle		2f // return
+
+	cmpl	$ 4, %r10d
+	jl		0f // clean-up loop
+
+	// main loop
+	.p2align 3
+1: // main loop
+	
+	vmovupd	0(%r13), %ymm12
+	vmovupd	0(%r14), %ymm13
+
+	vmovapd	0(%r11), %ymm14
+	vmulpd	%ymm14, %ymm12, %ymm15
+	vaddpd	%ymm0, %ymm15, %ymm0
+	vmulpd	%ymm14, %ymm6, %ymm15
+	vaddpd	%ymm13, %ymm15, %ymm13
+	
+	subl	$ 4, %r10d
+
+	vmovapd	32(%r11), %ymm14
+	vmulpd	%ymm14, %ymm12, %ymm15
+	vaddpd	%ymm1, %ymm15, %ymm1
+	vmulpd	%ymm14, %ymm7, %ymm15
+	vaddpd	%ymm13, %ymm15, %ymm13
+	
+	vmovapd	64(%r11), %ymm14
+	vmulpd	%ymm14, %ymm12, %ymm15
+	vaddpd	%ymm2, %ymm15, %ymm2
+	vmulpd	%ymm14, %ymm8, %ymm15
+	vaddpd	%ymm13, %ymm15, %ymm13
+
+	vmovupd	%ymm13, 0(%r14) 
+
+	addq	%r12, %r11
+	addq	$ 32, %r13
+	addq	$ 32, %r14
+	
+	cmpl	$ 3, %r10d
+
+	jg		1b // main loop 
+
+
+	// consider clean-up
+	cmpl	$ 0, %r10d
+	jle		2f // return
+
+0: // clean-up
+	
+	vcvtsi2sd	%r10d, %xmm14, %xmm14
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovupd		.LC02(%rip), %ymm13
+#elif defined(OS_MAC)
+	vmovupd		LC02(%rip), %ymm13
+#endif
+	vmovddup	%xmm14, %xmm14
+	vinsertf128	$ 1, %xmm14, %ymm14, %ymm14
+	vsubpd		%ymm14, %ymm13, %ymm11
+
+	vmaskmovpd	0(%r13), %ymm11, %ymm12
+	vmaskmovpd	0(%r14), %ymm11, %ymm13
+
+//	vmovupd	%ymm14, -32(%rsp) // spill mask to stack
+
+//	vmovupd	-32(%rsp), %ymm14 // load mask form stack
+	vmaskmovpd	0(%r11), %ymm11, %ymm14
+	vmulpd	%ymm14, %ymm12, %ymm15
+	vaddpd	%ymm0, %ymm15, %ymm0
+	vmulpd	%ymm14, %ymm6, %ymm15
+	vaddpd	%ymm13, %ymm15, %ymm13
+	
+//	vmovupd	-32(%rsp), %ymm14 // load mask form stack
+	vmaskmovpd	32(%r11), %ymm11, %ymm14
+	vmulpd	%ymm14, %ymm12, %ymm15
+	vaddpd	%ymm1, %ymm15, %ymm1
+	vmulpd	%ymm14, %ymm7, %ymm15
+	vaddpd	%ymm13, %ymm15, %ymm13
+	
+//	vmovupd	-32(%rsp), %ymm14 // load mask form stack
+	vmaskmovpd	64(%r11), %ymm11, %ymm14
+	vmulpd	%ymm14, %ymm12, %ymm15
+	vaddpd	%ymm2, %ymm15, %ymm2
+	vmulpd	%ymm14, %ymm8, %ymm15
+	vaddpd	%ymm13, %ymm15, %ymm13
+
+//	vmovupd	-32(%rsp), %ymm14 // load mask form stack
+	vmaskmovpd	%ymm13, %ymm11, 0(%r14)
+
+	sall	$ 3, %r10d // *sizeof(double)
+	addq	%r10, %r11
+	addq	%r10, %r13
+	addq	%r10, %r14
+	xorl	%r10d, %r10d
+	
+	
+2: // return
+
+#if MACRO_LEVEL>=2
+	.endm
+#else
+	ret
+
+	FUN_END(inner_kernel_gemv_add_nt_3_lib4)
+#endif
+
+
+
+
+
+#if MACRO_LEVEL>=2
+	.macro INNER_KERNEL_GEMV_ADD_NT_2_LIB4
+#else
+	.p2align 4,,15
+	FUN_START(inner_kernel_gemv_add_nt_2_lib4)
+#endif
+
+	cmpl	$ 0, %r10d
+	jle		2f // return
+
+	cmpl	$ 4, %r10d
+	jl		0f // clean-up loop
+
+	// main loop
+	.p2align 3
+1: // main loop
+	
+	vmovupd	0(%r13), %ymm12
+	vmovupd	0(%r14), %ymm13
+
+	vmovapd	0(%r11), %ymm14
+	vmulpd	%ymm14, %ymm12, %ymm15
+	vaddpd	%ymm0, %ymm15, %ymm0
+	vmulpd	%ymm14, %ymm6, %ymm15
+	vaddpd	%ymm13, %ymm15, %ymm13
+	
+	subl	$ 4, %r10d
+
+	vmovapd	32(%r11), %ymm14
+	vmulpd	%ymm14, %ymm12, %ymm15
+	vaddpd	%ymm1, %ymm15, %ymm1
+	vmulpd	%ymm14, %ymm7, %ymm15
+	vaddpd	%ymm13, %ymm15, %ymm13
+	
+	vmovupd	%ymm13, 0(%r14) 
+
+	addq	%r12, %r11
+	addq	$ 32, %r13
+	addq	$ 32, %r14
+	
+	cmpl	$ 3, %r10d
+
+	jg		1b // main loop 
+
+
+	// consider clean-up
+	cmpl	$ 0, %r10d
+	jle		2f // return
+
+0: // clean-up
+	
+	vcvtsi2sd	%r10d, %xmm14, %xmm14
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovupd		.LC02(%rip), %ymm13
+#elif defined(OS_MAC)
+	vmovupd		LC02(%rip), %ymm13
+#endif
+	vmovddup	%xmm14, %xmm14
+	vinsertf128	$ 1, %xmm14, %ymm14, %ymm14
+	vsubpd		%ymm14, %ymm13, %ymm11
+
+	vmaskmovpd	0(%r13), %ymm11, %ymm12
+	vmaskmovpd	0(%r14), %ymm11, %ymm13
+
+//	vmovupd	%ymm14, -32(%rsp) // spill mask to stack
+
+//	vmovupd	-32(%rsp), %ymm14 // load mask form stack
+	vmaskmovpd	0(%r11), %ymm11, %ymm14
+	vmulpd	%ymm14, %ymm12, %ymm15
+	vaddpd	%ymm0, %ymm15, %ymm0
+	vmulpd	%ymm14, %ymm6, %ymm15
+	vaddpd	%ymm13, %ymm15, %ymm13
+	
+//	vmovupd	-32(%rsp), %ymm14 // load mask form stack
+	vmaskmovpd	32(%r11), %ymm11, %ymm14
+	vmulpd	%ymm14, %ymm12, %ymm15
+	vaddpd	%ymm1, %ymm15, %ymm1
+	vmulpd	%ymm14, %ymm7, %ymm15
+	vaddpd	%ymm13, %ymm15, %ymm13
+	
+//	vmovupd	-32(%rsp), %ymm14 // load mask form stack
+	vmaskmovpd	%ymm13, %ymm11, 0(%r14)
+
+	sall	$ 3, %r10d // *sizeof(double)
+	addq	%r10, %r11
+	addq	%r10, %r13
+	addq	%r10, %r14
+	xorl	%r10d, %r10d
+	
+	
+2: // return
+
+#if MACRO_LEVEL>=2
+	.endm
+#else
+	ret
+
+	FUN_END(inner_kernel_gemv_add_nt_2_lib4)
+#endif
+
+
+
+
+
+#if MACRO_LEVEL>=2
+	.macro INNER_KERNEL_GEMV_ADD_NT_1_LIB4
+#else
+	.p2align 4,,15
+	FUN_START(inner_kernel_gemv_add_nt_1_lib4)
+#endif
+
+	cmpl	$ 0, %r10d
+	jle		2f // return
+
+	cmpl	$ 4, %r10d
+	jl		0f // clean-up loop
+
+	// main loop
+	.p2align 3
+1: // main loop
+	
+	vmovupd	0(%r13), %ymm12
+	vmovupd	0(%r14), %ymm13
+
+	vmovapd	0(%r11), %ymm14
+	vmulpd	%ymm14, %ymm12, %ymm15
+	vaddpd	%ymm0, %ymm15, %ymm0
+	vmulpd	%ymm14, %ymm6, %ymm15
+	vaddpd	%ymm13, %ymm15, %ymm13
+	
+	subl	$ 4, %r10d
+
+	vmovupd	%ymm13, 0(%r14) 
+
+	addq	%r12, %r11
+	addq	$ 32, %r13
+	addq	$ 32, %r14
+	
+	cmpl	$ 3, %r10d
+
+	jg		1b // main loop 
+
+
+	// consider clean-up
+	cmpl	$ 0, %r10d
+	jle		2f // return
+
+0: // clean-up
+	
+	vcvtsi2sd	%r10d, %xmm14, %xmm14
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovupd		.LC02(%rip), %ymm13
+#elif defined(OS_MAC)
+	vmovupd		LC02(%rip), %ymm13
+#endif
+	vmovddup	%xmm14, %xmm14
+	vinsertf128	$ 1, %xmm14, %ymm14, %ymm14
+	vsubpd		%ymm14, %ymm13, %ymm11
+
+	vmaskmovpd	0(%r13), %ymm11, %ymm12
+	vmaskmovpd	0(%r14), %ymm11, %ymm13
+
+//	vmovupd	%ymm14, -32(%rsp) // spill mask to stack
+
+//	vmovupd	-32(%rsp), %ymm14 // load mask form stack
+	vmaskmovpd	0(%r11), %ymm11, %ymm14
+	vmulpd	%ymm14, %ymm12, %ymm15
+	vaddpd	%ymm0, %ymm15, %ymm0
+	vmulpd	%ymm14, %ymm6, %ymm15
+	vaddpd	%ymm13, %ymm15, %ymm13
+	
+//	vmovupd	-32(%rsp), %ymm14 // load mask form stack
+	vmaskmovpd	%ymm13, %ymm11, 0(%r14)
+
+	sall	$ 3, %r10d // *sizeof(double)
+	addq	%r10, %r11
+	addq	%r10, %r13
+	addq	%r10, %r14
+	xorl	%r10d, %r10d
+	
+	
+2: // return
+
+#if MACRO_LEVEL>=2
+	.endm
+#else
+	ret
+
+	FUN_END(inner_kernel_gemv_add_nt_1_lib4)
+#endif
+
+
+
+
+
+#if MACRO_LEVEL>=2
+	.macro INNER_KERNEL_GEMV_ADD_NT_4_VS_LIB4
+#else
+	.p2align 4,,15
+	FUN_START(inner_kernel_gemv_add_nt_4_vs_lib4)
+#endif
+
+	cmpl	$ 1, %eax
+	jg		100f
+
+#if MACRO_LEVEL>=2
+	INNER_KERNEL_GEMV_ADD_NT_1_LIB4
+#else
+	CALL(inner_kernel_gemv_add_nt_1_lib4)
+#endif
+
+	jmp		103f
+
+100:
+
+	cmpl	$ 2, %eax
+	jg		101f
+
+#if MACRO_LEVEL>=2
+	INNER_KERNEL_GEMV_ADD_NT_2_LIB4
+#else
+	CALL(inner_kernel_gemv_add_nt_2_lib4)
+#endif
+
+	jmp		103f
+
+101:
+
+	cmpl	$ 3, %eax
+	jg		102f
+
+#if MACRO_LEVEL>=2
+	INNER_KERNEL_GEMV_ADD_NT_3_LIB4
+#else
+	CALL(inner_kernel_gemv_add_nt_3_lib4)
+#endif
+
+	jmp		103f
+
+102:
+
+#if MACRO_LEVEL>=2
+	INNER_KERNEL_GEMV_ADD_NT_4_LIB4
+#else
+	CALL(inner_kernel_gemv_add_nt_4_lib4)
+#endif
+
+103:
+
+#if MACRO_LEVEL>=2
+	.endm
+#else
+	ret
+
+	FUN_END(inner_kernel_gemv_add_nt_4_vs_lib4)
+#endif
+
+
+
+
 
 // common inner routine with file scope
 //
@@ -1510,10 +1887,10 @@ NAME:
 // ymm15 <- dirty
 
 #if MACRO_LEVEL>=2
-	.macro INNER_EDGE_DSYMV_ADD_NT_4_GEN_LIB4
+	.macro INNER_EDGE_DSYMV_ADD_NT_4_GE_LIB4
 #else
 	.p2align 4,,15
-	FUN_START(inner_edge_dsymv_add_nt_4_gen_lib4)
+	FUN_START(inner_edge_dsymv_add_nt_4_ge_lib4)
 #endif
 
 	// number of rows in the triangle: min(kmax, 4-offA)
@@ -1602,9 +1979,314 @@ NAME:
 #else
 	ret
 
-	FUN_END(inner_edge_dsymv_add_nt_4_gen_lib4)
+	FUN_END(inner_edge_dsymv_add_nt_4_ge_lib4)
 #endif
 
+
+
+
+
+#if MACRO_LEVEL>=2
+	.macro INNER_EDGE_DSYMV_ADD_NT_3_GE_LIB4
+#else
+	.p2align 4,,15
+	FUN_START(inner_edge_dsymv_add_nt_3_ge_lib4)
+#endif
+
+	// number of rows in the triangle: min(kmax, 4-offA)
+	movl	$ 4, %eax
+	subl	%r15d, %eax
+	cmpl	%eax, %r10d
+	jge		0f
+	movl	%r10d, %eax
+0:
+
+	vcvtsi2sd	%eax, %xmm14, %xmm14
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovupd		.LC02(%rip), %ymm13
+#elif defined(OS_MAC)
+	vmovupd		LC02(%rip), %ymm13
+#endif
+	vmovddup	%xmm14, %xmm14
+	vinsertf128	$ 0x1, %xmm14, %ymm14, %ymm14
+	vsubpd		%ymm14, %ymm13, %ymm11
+
+	cmp		$ 3, %eax
+	jg		0f
+	vxorpd		%ymm9, %ymm9, %ymm9
+	cmp		$ 2, %eax
+	jg		0f
+	vxorpd		%ymm8, %ymm8, %ymm8
+	cmp		$ 1, %eax
+	jg		0f
+	vxorpd		%ymm7, %ymm7, %ymm7
+0:
+
+	vmaskmovpd	0(%r13), %ymm11, %ymm12
+	vmaskmovpd	0(%r14), %ymm11, %ymm13
+
+	vmaskmovpd	0(%r11), %ymm11, %ymm14
+	vmulpd		%ymm14, %ymm12, %ymm15
+	vaddpd		%ymm0, %ymm15, %ymm0
+	vxorpd		%ymm15, %ymm15, %ymm15
+	vblendpd	$ 0x1, %ymm15, %ymm14, %ymm14
+	vmulpd		%ymm14, %ymm6, %ymm15
+	vaddpd		%ymm13, %ymm15, %ymm13
+	
+	vmaskmovpd	32(%r11), %ymm11, %ymm14
+	vxorpd		%ymm15, %ymm15, %ymm15
+	vblendpd	$ 0x1, %ymm15, %ymm14, %ymm14
+	vmulpd		%ymm14, %ymm12, %ymm15
+	vaddpd		%ymm1, %ymm15, %ymm1
+	vxorpd		%ymm15, %ymm15, %ymm15
+	vblendpd	$ 0x3, %ymm15, %ymm14, %ymm14
+	vmulpd		%ymm14, %ymm7, %ymm15
+	vaddpd		%ymm13, %ymm15, %ymm13
+	
+	vmaskmovpd	64(%r11), %ymm11, %ymm14
+	vxorpd		%ymm15, %ymm15, %ymm15
+	vblendpd	$ 0x3, %ymm15, %ymm14, %ymm14
+	vmulpd		%ymm14, %ymm12, %ymm15
+	vaddpd		%ymm2, %ymm15, %ymm2
+	vxorpd		%ymm15, %ymm15, %ymm15
+	vblendpd	$ 0x7, %ymm15, %ymm14, %ymm14
+	vmulpd		%ymm14, %ymm8, %ymm15
+	vaddpd		%ymm13, %ymm15, %ymm13
+
+	vmaskmovpd	%ymm13, %ymm11, 0(%r14)
+
+	subl	%eax, %r10d
+
+	sall	$ 3, %eax // *sizeof(double)
+	addq	%rax, %r11
+	subq	$ 32, %r11
+	addq	%r12, %r11
+	addq	%rax, %r13
+	addq	%rax, %r14
+	
+#if MACRO_LEVEL>=2
+	.endm
+#else
+	ret
+
+	FUN_END(inner_edge_dsymv_add_nt_3_ge_lib4)
+#endif
+
+
+
+
+
+#if MACRO_LEVEL>=2
+	.macro INNER_EDGE_DSYMV_ADD_NT_2_GE_LIB4
+#else
+	.p2align 4,,15
+	FUN_START(inner_edge_dsymv_add_nt_2_ge_lib4)
+#endif
+
+	// number of rows in the triangle: min(kmax, 4-offA)
+	movl	$ 4, %eax
+	subl	%r15d, %eax
+	cmpl	%eax, %r10d
+	jge		0f
+	movl	%r10d, %eax
+0:
+
+	vcvtsi2sd	%eax, %xmm14, %xmm14
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovupd		.LC02(%rip), %ymm13
+#elif defined(OS_MAC)
+	vmovupd		LC02(%rip), %ymm13
+#endif
+	vmovddup	%xmm14, %xmm14
+	vinsertf128	$ 0x1, %xmm14, %ymm14, %ymm14
+	vsubpd		%ymm14, %ymm13, %ymm11
+
+	cmp		$ 3, %eax
+	jg		0f
+	vxorpd		%ymm9, %ymm9, %ymm9
+	cmp		$ 2, %eax
+	jg		0f
+	vxorpd		%ymm8, %ymm8, %ymm8
+	cmp		$ 1, %eax
+	jg		0f
+	vxorpd		%ymm7, %ymm7, %ymm7
+0:
+
+	vmaskmovpd	0(%r13), %ymm11, %ymm12
+	vmaskmovpd	0(%r14), %ymm11, %ymm13
+
+	vmaskmovpd	0(%r11), %ymm11, %ymm14
+	vmulpd		%ymm14, %ymm12, %ymm15
+	vaddpd		%ymm0, %ymm15, %ymm0
+	vxorpd		%ymm15, %ymm15, %ymm15
+	vblendpd	$ 0x1, %ymm15, %ymm14, %ymm14
+	vmulpd		%ymm14, %ymm6, %ymm15
+	vaddpd		%ymm13, %ymm15, %ymm13
+	
+	vmaskmovpd	32(%r11), %ymm11, %ymm14
+	vxorpd		%ymm15, %ymm15, %ymm15
+	vblendpd	$ 0x1, %ymm15, %ymm14, %ymm14
+	vmulpd		%ymm14, %ymm12, %ymm15
+	vaddpd		%ymm1, %ymm15, %ymm1
+	vxorpd		%ymm15, %ymm15, %ymm15
+	vblendpd	$ 0x3, %ymm15, %ymm14, %ymm14
+	vmulpd		%ymm14, %ymm7, %ymm15
+	vaddpd		%ymm13, %ymm15, %ymm13
+	
+	vmaskmovpd	%ymm13, %ymm11, 0(%r14)
+
+	subl	%eax, %r10d
+
+	sall	$ 3, %eax // *sizeof(double)
+	addq	%rax, %r11
+	subq	$ 32, %r11
+	addq	%r12, %r11
+	addq	%rax, %r13
+	addq	%rax, %r14
+	
+#if MACRO_LEVEL>=2
+	.endm
+#else
+	ret
+
+	FUN_END(inner_edge_dsymv_add_nt_2_ge_lib4)
+#endif
+
+
+
+
+
+#if MACRO_LEVEL>=2
+	.macro INNER_EDGE_DSYMV_ADD_NT_1_GE_LIB4
+#else
+	.p2align 4,,15
+	FUN_START(inner_edge_dsymv_add_nt_1_ge_lib4)
+#endif
+
+	// number of rows in the triangle: min(kmax, 4-offA)
+	movl	$ 4, %eax
+	subl	%r15d, %eax
+	cmpl	%eax, %r10d
+	jge		0f
+	movl	%r10d, %eax
+0:
+
+	vcvtsi2sd	%eax, %xmm14, %xmm14
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovupd		.LC02(%rip), %ymm13
+#elif defined(OS_MAC)
+	vmovupd		LC02(%rip), %ymm13
+#endif
+	vmovddup	%xmm14, %xmm14
+	vinsertf128	$ 0x1, %xmm14, %ymm14, %ymm14
+	vsubpd		%ymm14, %ymm13, %ymm11
+
+	cmp		$ 3, %eax
+	jg		0f
+	vxorpd		%ymm9, %ymm9, %ymm9
+	cmp		$ 2, %eax
+	jg		0f
+	vxorpd		%ymm8, %ymm8, %ymm8
+	cmp		$ 1, %eax
+	jg		0f
+	vxorpd		%ymm7, %ymm7, %ymm7
+0:
+
+	vmaskmovpd	0(%r13), %ymm11, %ymm12
+	vmaskmovpd	0(%r14), %ymm11, %ymm13
+
+	vmaskmovpd	0(%r11), %ymm11, %ymm14
+	vmulpd		%ymm14, %ymm12, %ymm15
+	vaddpd		%ymm0, %ymm15, %ymm0
+	vxorpd		%ymm15, %ymm15, %ymm15
+	vblendpd	$ 0x1, %ymm15, %ymm14, %ymm14
+	vmulpd		%ymm14, %ymm6, %ymm15
+	vaddpd		%ymm13, %ymm15, %ymm13
+	
+	vmaskmovpd	%ymm13, %ymm11, 0(%r14)
+
+	subl	%eax, %r10d
+
+	sall	$ 3, %eax // *sizeof(double)
+	addq	%rax, %r11
+	subq	$ 32, %r11
+	addq	%r12, %r11
+	addq	%rax, %r13
+	addq	%rax, %r14
+	
+#if MACRO_LEVEL>=2
+	.endm
+#else
+	ret
+
+	FUN_END(inner_edge_dsymv_add_nt_1_ge_lib4)
+#endif
+
+
+
+
+
+#if MACRO_LEVEL>=2
+	.macro INNER_EDGE_DSYMV_ADD_NT_4_GEN_LIB4
+#else
+	.p2align 4,,15
+	FUN_START(inner_edge_dsymv_add_nt_4_gen_lib4)
+#endif
+
+	cmpl	$ 1, %eax
+	jg		100f
+
+#if MACRO_LEVEL>=2
+	INNER_EDGE_DSYMV_ADD_NT_1_GE_LIB4
+#else
+	CALL(inner_edge_dsymv_add_nt_1_ge_lib4)
+#endif
+
+	jmp		103f
+
+100:
+
+	cmpl	$ 2, %eax
+	jg		101f
+
+#if MACRO_LEVEL>=2
+	INNER_EDGE_DSYMV_ADD_NT_2_GE_LIB4
+#else
+	CALL(inner_edge_dsymv_add_nt_2_ge_lib4)
+#endif
+
+	jmp		103f
+
+101:
+
+	cmpl	$ 3, %eax
+	jg		102f
+
+#if MACRO_LEVEL>=2
+	INNER_EDGE_DSYMV_ADD_NT_3_GE_LIB4
+#else
+	CALL(inner_edge_dsymv_add_nt_3_ge_lib4)
+#endif
+
+	jmp		103f
+
+102:
+
+#if MACRO_LEVEL>=2
+	INNER_EDGE_DSYMV_ADD_NT_4_GE_LIB4
+#else
+	CALL(inner_edge_dsymv_add_nt_4_ge_lib4)
+#endif
+
+103:
+
+#if MACRO_LEVEL>=2
+	.endm
+#else
+	ret
+
+	FUN_END(inner_edge_dsymv_add_nt_4_gen_lib4)
+#endif
 
 
 
@@ -4740,16 +5422,20 @@ NAME:
 	movq	ARG7, %r14  // z_n
 	movq	ARG3, %r15 // offA
 
+	movq	ARG8, %rax // km
+
 #if MACRO_LEVEL>=2
 	INNER_EDGE_DSYMV_ADD_NT_4_GEN_LIB4
 #else
 	CALL(inner_edge_dsymv_add_nt_4_gen_lib4)
 #endif
 
+	movq	ARG8, %rax // km
+
 #if MACRO_LEVEL>=2
-	INNER_KERNEL_GEMV_ADD_NT_4_LIB4
+	INNER_KERNEL_GEMV_ADD_NT_4_VS_LIB4
 #else
-	CALL(inner_kernel_gemv_add_nt_4_lib4)
+	CALL(inner_kernel_gemv_add_nt_4_vs_lib4)
 #endif
 
 

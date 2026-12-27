@@ -866,7 +866,7 @@ static void kernel_dsymv_l_1_libc(int kmax, double *alpha, double *A, int lda, d
 void kernel_dsymv_l_4_vs_libc(int kmax, double *alpha, double *A, int lda, double *x_n, double *z_n, int km)
 	{
 
-	if(km<=0)
+	if(kmax<=0 || km<=0)
 		return;
 
 	if(km==1)
