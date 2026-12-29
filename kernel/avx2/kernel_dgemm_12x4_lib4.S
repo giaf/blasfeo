@@ -7451,6 +7451,176 @@ FUN_END(inner_kernel_dgemm_nt_12x4_lib4)
 
 
 
+#if MACRO_LEVEL>=1
+	.macro INNER_EDGE_DPOTRF_12X4_LIB4
+#else
+	.p2align 4,,15
+	FUN_START(inner_edge_dpotrf_12x4_lib4)
+#endif
+
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovsd			.LC05(%rip), %xmm14 // 1.0
+#elif defined(OS_MAC)
+	vmovsd			LC05(%rip), %xmm14 // 1.0
+#endif
+	vmovsd			%xmm0, %xmm0, %xmm15
+	vxorpd			%ymm12, %ymm12, %ymm12 // 0.0
+	vucomisd		%xmm12, %xmm15 // d_00 > 0.0 ?
+	jbe				1f
+	vdivsd			%xmm15, %xmm14, %xmm14
+	vsqrtsd			%xmm15, %xmm15, %xmm15
+2:
+	vmulpd			%xmm15, %xmm14, %xmm13
+	vmovsd			%xmm13, 0(%r10)
+
+	vpermilpd		$ 0x3, %xmm0, %xmm12
+	vpermilpd		$ 0x3, %xmm1, %xmm15
+	vmulsd			%xmm12, %xmm14, %xmm13
+	vfnmadd231sd	%xmm12, %xmm13, %xmm15
+
+	vpermpd			$ 0x00, %ymm14, %ymm14
+	vmulpd			%ymm0, %ymm14, %ymm14
+
+	vpermpd			$ 0x55, %ymm14, %ymm13
+	vfnmadd231pd	%ymm0, %ymm13, %ymm1
+	vfnmadd231pd	%ymm4, %ymm13, %ymm5
+	vfnmadd231pd	%ymm8, %ymm13, %ymm9
+	vperm2f128		$ 0x11, %ymm14, %ymm14, %ymm14
+	vpermilpd		$ 0x0, %ymm14, %ymm13
+	vfnmadd231pd	%ymm0, %ymm13, %ymm2
+	vfnmadd231pd	%ymm4, %ymm13, %ymm6
+	vfnmadd231pd	%ymm8, %ymm13, %ymm10
+	vpermilpd		$ 0xf, %ymm14, %ymm13
+	vfnmadd231pd	%ymm0, %ymm13, %ymm3
+	vfnmadd231pd	%ymm4, %ymm13, %ymm7
+	vfnmadd231pd	%ymm8, %ymm13, %ymm11
+	vbroadcastsd	0(%r10), %ymm13
+	vmulpd			%ymm0, %ymm13, %ymm0
+	vmulpd			%ymm4, %ymm13, %ymm4
+	vmulpd			%ymm8, %ymm13, %ymm8
+
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovsd			.LC05(%rip), %xmm14 // 1.0
+#elif defined(OS_MAC)
+	vmovsd			LC05(%rip), %xmm14 // 1.0
+#endif
+	vxorpd			%ymm12, %ymm12, %ymm12 // 0.0
+	vucomisd		%xmm12, %xmm15 // d_11 > 0.0 ?
+	jbe				3f
+	vdivsd			%xmm15, %xmm14, %xmm14
+	vsqrtsd			%xmm15, %xmm15, %xmm15
+4:
+	vmulpd			%xmm15, %xmm14, %xmm13
+	vmovsd			%xmm13, 8(%r10)
+
+	vextractf128	$ 0x1, %ymm1, %xmm12
+	vextractf128	$ 0x1, %ymm2, %xmm15
+	vmulsd			%xmm12, %xmm14, %xmm13
+	vfnmadd231sd	%xmm12, %xmm13, %xmm15
+
+	vpermpd			$ 0x00, %ymm14, %ymm14
+	vmulpd			%ymm1, %ymm14, %ymm14
+
+	vperm2f128		$ 0x11, %ymm14, %ymm14, %ymm14
+	vpermilpd		$ 0x0, %ymm14, %ymm13
+	vfnmadd231pd	%ymm1, %ymm13, %ymm2
+	vfnmadd231pd	%ymm5, %ymm13, %ymm6
+	vfnmadd231pd	%ymm9, %ymm13, %ymm10
+	vpermilpd		$ 0xf, %ymm14, %ymm13
+	vfnmadd231pd	%ymm1, %ymm13, %ymm3
+	vfnmadd231pd	%ymm5, %ymm13, %ymm7
+	vfnmadd231pd	%ymm9, %ymm13, %ymm11
+	vbroadcastsd	8(%r10), %ymm13
+	vmulpd			%ymm1, %ymm13, %ymm1
+	vmulpd			%ymm5, %ymm13, %ymm5
+	vmulpd			%ymm9, %ymm13, %ymm9
+
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovsd			.LC05(%rip), %xmm14 // 1.0
+#elif defined(OS_MAC)
+	vmovsd			LC05(%rip), %xmm14 // 1.0
+#endif
+	vxorpd			%ymm12, %ymm12, %ymm12 // 0.0
+	vucomisd		%xmm12, %xmm15 // d_22 > 0.0 ?
+	jbe				5f
+	vdivsd			%xmm15, %xmm14, %xmm14
+	vsqrtsd			%xmm15, %xmm15, %xmm15
+6:
+	vmulpd			%xmm15, %xmm14, %xmm13
+	vmovsd			%xmm13, 16(%r10)
+
+	vpermpd			$ 0xff, %ymm2, %ymm12
+	vpermpd			$ 0xff, %ymm3, %ymm15
+	vmulsd			%xmm12, %xmm14, %xmm13
+	vfnmadd231sd	%xmm12, %xmm13, %xmm15
+
+	vpermpd			$ 0x00, %ymm14, %ymm14
+	vmulpd			%ymm2, %ymm14, %ymm14
+
+	vpermpd			$ 0xff, %ymm14, %ymm13
+	vfnmadd231pd	%ymm2, %ymm13, %ymm3
+	vfnmadd231pd	%ymm6, %ymm13, %ymm7
+	vfnmadd231pd	%ymm10, %ymm13, %ymm11
+	vbroadcastsd	16(%r10), %ymm13
+	vmulpd			%ymm2, %ymm13, %ymm2
+	vmulpd			%ymm6, %ymm13, %ymm6
+	vmulpd			%ymm10, %ymm13, %ymm10
+
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovsd			.LC05(%rip), %xmm14 // 1.0
+#elif defined(OS_MAC)
+	vmovsd			LC05(%rip), %xmm14 // 1.0
+#endif
+	vxorpd			%ymm12, %ymm12, %ymm12 // 0.0
+	vucomisd		%xmm12, %xmm15 // d_33 > 0.0 ?
+	jbe				7f
+	vdivsd			%xmm15, %xmm14, %xmm14
+	vsqrtsd			%xmm15, %xmm15, %xmm15
+8:
+	vmulpd			%xmm15, %xmm14, %xmm13
+	vmovsd			%xmm13, 24(%r10)
+
+	vpermpd			$ 0x00, %ymm13, %ymm13
+	//vbroadcastsd	24(%r10), %ymm13
+	vmulpd			%ymm3, %ymm13, %ymm3
+	vmulpd			%ymm7, %ymm13, %ymm7
+	vmulpd			%ymm11, %ymm13, %ymm11
+
+	jmp				0f
+
+1:
+	vxorpd			%ymm14, %ymm14, %ymm14
+	vxorpd			%ymm15, %ymm15, %ymm15
+	jmp				2b
+
+3:
+	vxorpd			%ymm14, %ymm14, %ymm14
+	vxorpd			%ymm15, %ymm15, %ymm15
+	jmp				4b
+
+5:
+	vxorpd			%ymm14, %ymm14, %ymm14
+	vxorpd			%ymm15, %ymm15, %ymm15
+	jmp				6b
+
+7:
+	vxorpd			%ymm14, %ymm14, %ymm14
+	vxorpd			%ymm15, %ymm15, %ymm15
+	jmp				8b
+
+0:
+	#if MACRO_LEVEL>=1
+	.endm
+#else
+	ret
+
+	FUN_END(inner_edge_dpotrf_12x4_lib4)
+#endif
+
+
+
+
+
 // common inner routine with file scope
 //
 // triangular substitution for cholesky factorization 
@@ -14203,9 +14373,11 @@ FUN_END(inner_kernel_dgemm_nt_12x4_lib4)
 	movl	$ 4, %r11d
 
 #if MACRO_LEVEL>=1
-	INNER_EDGE_DPOTRF_12X4_VS_LIB4
+	//INNER_EDGE_DPOTRF_12X4_VS_LIB4
+	INNER_EDGE_DPOTRF_12X4_LIB4
 #else
-	CALL(inner_edge_dpotrf_12x4_vs_lib4)
+	//CALL(inner_edge_dpotrf_12x4_vs_lib4)
+	CALL(inner_edge_dpotrf_12x4_lib4)
 #endif
 
 
