@@ -50,8 +50,7 @@ void set_test_args(struct TestArgs *targs)
 
 	targs->ni0 = 1;
 	targs->nj0 = 1;
-	targs->nis = 20;
-	//targs->nis = 13;
-	targs->njs = 20;
-	//targs->njs = 13;
+	// large enough for wide matrices with more than 2 blocks of 12 columns
+	targs->nis = 28;
+	targs->njs = 28;
 	}
