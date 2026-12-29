@@ -1110,12 +1110,13 @@ NAME:
 	FUN_START(inner_edge_symv_add_nt_4l_lib8)
 #endif
 
+	// number of rows in the triangle: min(kmax, 8-offA)
 	movl	$ 8, %eax
+	subl	%r15d, %eax
 	cmpl	%eax, %r10d
 	jge		0f
 	movl	%r10d, %eax
 0:
-	subl	%r15d, %eax
 
 	vcvtsi2ss	%eax, %xmm14, %xmm14
 #if defined(OS_LINUX) | defined(OS_WINDOWS)
@@ -1199,12 +1200,13 @@ NAME:
 	FUN_START(inner_edge_symv_add_nt_4r_lib8)
 #endif
 
+	// number of rows in the triangle: min(kmax, 4-offA)
 	movl	$ 4, %eax
+	subl	%r15d, %eax
 	cmpl	%eax, %r10d
 	jge		0f
 	movl	%r10d, %eax
 0:
-	subl	%r15d, %eax
 
 	vcvtsi2ss	%eax, %xmm14, %xmm14
 #if defined(OS_LINUX) | defined(OS_WINDOWS)

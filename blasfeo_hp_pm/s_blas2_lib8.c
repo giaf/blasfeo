@@ -1220,7 +1220,8 @@ void blasfeo_hp_ssymv_l(int m, float alpha, struct blasfeo_smat *sA, int ai, int
 		n1 = 8-ai%bs;
 		n2 = m<n1 ? m : n1;
 		kernel_ssymv_l_4l_gen_lib8(m-0, &alpha, ai%bs, &pA[0+(0)*bs], sda, &x[0], &z[0], n2-0);
-		kernel_ssymv_l_4r_gen_lib8(m-4, &alpha, ai%bs, &pA[4+(4)*bs], sda, &x[4], &z[4], n2-4);
+		if(n2>4)
+			kernel_ssymv_l_4r_gen_lib8(m-4, &alpha, ai%bs, &pA[4+(4)*bs], sda, &x[4], &z[4], n2-4);
 		pA += n1 + n1*bs + (sda-1)*bs;
 		x += n1;
 		z += n1;
@@ -1237,7 +1238,8 @@ void blasfeo_hp_ssymv_l(int m, float alpha, struct blasfeo_smat *sA, int ai, int
 	if(ii<m)
 		{
 		kernel_ssymv_l_4l_gen_lib8(m-ii-0, &alpha, 0, &pA[0+(ii+0)*bs+ii*sda], sda, &x[ii+0], &z[ii+0], m-ii-0);
-		kernel_ssymv_l_4r_gen_lib8(m-ii-4, &alpha, 0, &pA[4+(ii+4)*bs+ii*sda], sda, &x[ii+4], &z[ii+4], m-ii-4);
+		if(m-ii>4)
+			kernel_ssymv_l_4r_gen_lib8(m-ii-4, &alpha, 0, &pA[4+(ii+4)*bs+ii*sda], sda, &x[ii+4], &z[ii+4], m-ii-4);
 		}
 	
 	return;
@@ -1299,7 +1301,8 @@ void blasfeo_hp_ssymv_l_mn(int m, int n, float alpha, struct blasfeo_smat *sA, i
 		n1 = 8-ai%bs;
 		n2 = n<n1 ? n : n1;
 		kernel_ssymv_l_4l_gen_lib8(m-0, &alpha, ai%bs, &pA[0+(0)*bs], sda, &x[0], &z[0], n2-0);
-		kernel_ssymv_l_4r_gen_lib8(m-4, &alpha, ai%bs, &pA[4+(4)*bs], sda, &x[4], &z[4], n2-4);
+		if(n2>4)
+			kernel_ssymv_l_4r_gen_lib8(m-4, &alpha, ai%bs, &pA[4+(4)*bs], sda, &x[4], &z[4], n2-4);
 		pA += n1 + n1*bs + (sda-1)*bs;
 		x += n1;
 		z += n1;
@@ -1317,7 +1320,8 @@ void blasfeo_hp_ssymv_l_mn(int m, int n, float alpha, struct blasfeo_smat *sA, i
 	if(ii<n)
 		{
 		kernel_ssymv_l_4l_gen_lib8(m-ii-0, &alpha, 0, &pA[0+(ii+0)*bs+ii*sda], sda, &x[ii+0], &z[ii+0], n-ii-0);
-		kernel_ssymv_l_4r_gen_lib8(m-ii-4, &alpha, 0, &pA[4+(ii+4)*bs+ii*sda], sda, &x[ii+4], &z[ii+4], n-ii-4);
+		if(n-ii>4)
+			kernel_ssymv_l_4r_gen_lib8(m-ii-4, &alpha, 0, &pA[4+(ii+4)*bs+ii*sda], sda, &x[ii+4], &z[ii+4], n-ii-4);
 		}
 	
 	return;
