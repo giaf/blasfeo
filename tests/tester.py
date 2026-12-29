@@ -134,16 +134,30 @@ class BlasfeoTestset:
 		self._success_n = 0
 		self._errors_n = 0
 
-		self._total_n =\
-			len(set(self.specs["routines"]))\
-			* len(self.specs["TARGET"])\
-			* len(self.specs["K_MAX_STACK"])\
-			* len(self.specs["PACKING_ALG"])\
-			* len(self.specs["precisions"])\
-			* len(self.specs["apis"])
-
 		# build standard testset skelethon
 		self.build_testset()
+
+		self._total_n = len(self.testset["scheduled_routines"]) * self.count_configurations()
+
+	def count_configurations(self):
+		# number of times run_all calls run_testset
+
+		targets = [target for target in self.specs["TARGET"]
+			if not (sys.platform == "darwin" and target == "ARMV8A_ARM_CORTEX_A53")]
+
+		count = 0
+		for la in self.specs["LA"]:
+			# run only once and last, see run_all
+			if la in ("REFERENCE", "EXTERNAL_BLAS_WRAPPER"):
+				count += 1
+				break
+
+			count += len(self.specs["MF"])\
+				* len(targets)\
+				* len(self.specs["K_MAX_STACK"])\
+				* len(self.specs["PACKING_ALG"])
+
+		return count
 
 	def parse_routine_options(self, routine_name, available_flags):
 
