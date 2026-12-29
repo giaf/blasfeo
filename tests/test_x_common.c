@@ -333,7 +333,8 @@ int GECMP_BLASFEOAPI(
 			// reference mat
 			REAL rbi = BLASFEO_MATEL(rD, bi+ii, bj+jj);
 
-			if ( (sbi != rbi) & ( fabs(sbi-rbi) > REL_TOL*(fabs(sbi)+fabs(rbi)) ) & ( fabs(sbi-rbi) > REL_TOL))
+			// negated comparisons, such that NaN is an error (unless the reference is not finite either, due to overflow)
+			if ( (sbi != rbi) & (isfinite(rbi)!=0) & !( fabs(sbi-rbi) <= REL_TOL*(fabs(sbi)+fabs(rbi)) ) & !( fabs(sbi-rbi) <= REL_TOL))
 				{
 					*err_i = bi+ii;
 					*err_j = bj+jj;
@@ -376,7 +377,8 @@ int GECMP_BLASAPI(int m, int n, int bi, int bj, REAL *cD, int cD_lda, REAL *bD, 
 			// reference mat
 			REAL rbi = bD[ii+bD_lda*jj];
 
-			if ( (sbi != rbi) & ( fabs(sbi-rbi) > REL_TOL*(fabs(sbi)+fabs(rbi)) ) & ( fabs(sbi-rbi) > REL_TOL))
+			// negated comparisons, such that NaN is an error (unless the reference is not finite either, due to overflow)
+			if ( (sbi != rbi) & (isfinite(rbi)!=0) & !( fabs(sbi-rbi) <= REL_TOL*(fabs(sbi)+fabs(rbi)) ) & !( fabs(sbi-rbi) <= REL_TOL))
 				{
 					*err_i = ii;
 					*err_j = jj;
