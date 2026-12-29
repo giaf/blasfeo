@@ -6992,7 +6992,7 @@ void kernel_dtrmm_nn_rl_4x4_tran_vs_lib4c4c(int kmax, double *alpha, double *A, 
 	double alpha1 = 1.0;
 	double beta1 = 1.0;
 
-	kernel_dgemm_nn_4x4_vs_lib4ccc(kmax-k, &alpha1, A, B, ldb, &beta1, CC, bs, CC, bs, m1, n1);
+	kernel_dgemm_nn_4x4_vs_lib4ccc(kmax-k, &alpha1, A, B, ldb, &beta1, CC, bs, CC, bs, n1, m1);
 	}
 
 	store:
