@@ -3024,7 +3024,7 @@
 	fmul	v2.4s, v2.4s, v28.s[0]
 	fmul	v3.4s, v3.4s, v28.s[0]
 
-	fcmpe	d29, #0.0
+	fcmpe	s29, #0.0
 	beq		0f
 
 	cmp		w12, #4
@@ -3248,7 +3248,7 @@
 	fneg	v2.4s, v2.4s
 	fneg	v3.4s, v3.4s
 
-	fcmpe	d29, #0.0
+	fcmpe	s29, #0.0
 	beq		0f
 
 	cmp		w11, #4
