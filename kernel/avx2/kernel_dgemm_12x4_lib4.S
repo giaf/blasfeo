@@ -7485,12 +7485,12 @@ FUN_END(inner_kernel_dgemm_nt_12x4_lib4)
 	vfnmadd231pd	%ymm0, %ymm13, %ymm1
 	vfnmadd231pd	%ymm4, %ymm13, %ymm5
 	vfnmadd231pd	%ymm8, %ymm13, %ymm9
-	vperm2f128		$ 0x11, %ymm14, %ymm14, %ymm14
-	vpermilpd		$ 0x0, %ymm14, %ymm13
+	vperm2f128		$ 0x11, %ymm14, %ymm14, %ymm12
+	vpermilpd		$ 0x0, %ymm12, %ymm13
 	vfnmadd231pd	%ymm0, %ymm13, %ymm2
 	vfnmadd231pd	%ymm4, %ymm13, %ymm6
 	vfnmadd231pd	%ymm8, %ymm13, %ymm10
-	vpermilpd		$ 0xf, %ymm14, %ymm13
+	vpermilpd		$ 0xf, %ymm12, %ymm13
 	vfnmadd231pd	%ymm0, %ymm13, %ymm3
 	vfnmadd231pd	%ymm4, %ymm13, %ymm7
 	vfnmadd231pd	%ymm8, %ymm13, %ymm11
@@ -7521,12 +7521,12 @@ FUN_END(inner_kernel_dgemm_nt_12x4_lib4)
 	vpermpd			$ 0x00, %ymm14, %ymm14
 	vmulpd			%ymm1, %ymm14, %ymm14
 
-	vperm2f128		$ 0x11, %ymm14, %ymm14, %ymm14
-	vpermilpd		$ 0x0, %ymm14, %ymm13
+	vperm2f128		$ 0x11, %ymm14, %ymm14, %ymm12
+	vpermilpd		$ 0x0, %ymm12, %ymm13
 	vfnmadd231pd	%ymm1, %ymm13, %ymm2
 	vfnmadd231pd	%ymm5, %ymm13, %ymm6
 	vfnmadd231pd	%ymm9, %ymm13, %ymm10
-	vpermilpd		$ 0xf, %ymm14, %ymm13
+	vpermilpd		$ 0xf, %ymm12, %ymm13
 	vfnmadd231pd	%ymm1, %ymm13, %ymm3
 	vfnmadd231pd	%ymm5, %ymm13, %ymm7
 	vfnmadd231pd	%ymm9, %ymm13, %ymm11

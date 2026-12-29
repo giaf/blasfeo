@@ -5493,11 +5493,11 @@ NAME:
 	vpermpd			$ 0x55, %ymm14, %ymm13
 	vfnmadd231pd	%ymm0, %ymm13, %ymm1
 	vfnmadd231pd	%ymm4, %ymm13, %ymm5
-	vperm2f128		$ 0x11, %ymm14, %ymm14, %ymm14
-	vpermilpd		$ 0x0, %ymm14, %ymm13
+	vperm2f128		$ 0x11, %ymm14, %ymm14, %ymm12
+	vpermilpd		$ 0x0, %ymm12, %ymm13
 	vfnmadd231pd	%ymm0, %ymm13, %ymm2
 	vfnmadd231pd	%ymm4, %ymm13, %ymm6
-	vpermilpd		$ 0xf, %ymm14, %ymm13
+	vpermilpd		$ 0xf, %ymm12, %ymm13
 	vfnmadd231pd	%ymm0, %ymm13, %ymm3
 	vfnmadd231pd	%ymm4, %ymm13, %ymm7
 	vbroadcastsd	0(%r10), %ymm13
@@ -5526,11 +5526,11 @@ NAME:
 	vpermpd			$ 0x00, %ymm14, %ymm14
 	vmulpd			%ymm1, %ymm14, %ymm14
 
-	vperm2f128		$ 0x11, %ymm14, %ymm14, %ymm14
-	vpermilpd		$ 0x0, %ymm14, %ymm13
+	vperm2f128		$ 0x11, %ymm14, %ymm14, %ymm12
+	vpermilpd		$ 0x0, %ymm12, %ymm13
 	vfnmadd231pd	%ymm1, %ymm13, %ymm2
 	vfnmadd231pd	%ymm5, %ymm13, %ymm6
-	vpermilpd		$ 0xf, %ymm14, %ymm13
+	vpermilpd		$ 0xf, %ymm12, %ymm13
 	vfnmadd231pd	%ymm1, %ymm13, %ymm3
 	vfnmadd231pd	%ymm5, %ymm13, %ymm7
 	vbroadcastsd	8(%r10), %ymm13

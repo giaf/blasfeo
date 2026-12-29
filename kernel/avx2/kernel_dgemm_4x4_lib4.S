@@ -3488,10 +3488,10 @@ NAME:
 
 	vpermpd			$ 0x55, %ymm14, %ymm13
 	vfnmadd231pd	%ymm0, %ymm13, %ymm1
-	vperm2f128		$ 0x11, %ymm14, %ymm14, %ymm14
-	vpermilpd		$ 0x0, %ymm14, %ymm13
+	vperm2f128		$ 0x11, %ymm14, %ymm14, %ymm12
+	vpermilpd		$ 0x0, %ymm12, %ymm13
 	vfnmadd231pd	%ymm0, %ymm13, %ymm2
-	vpermilpd		$ 0xf, %ymm14, %ymm13
+	vpermilpd		$ 0xf, %ymm12, %ymm13
 	vfnmadd231pd	%ymm0, %ymm13, %ymm3
 	vbroadcastsd	0(%r10), %ymm13
 	vmulpd			%ymm0, %ymm13, %ymm0
@@ -3518,10 +3518,10 @@ NAME:
 	vpermpd			$ 0x00, %ymm14, %ymm14
 	vmulpd			%ymm1, %ymm14, %ymm14
 
-	vperm2f128		$ 0x11, %ymm14, %ymm14, %ymm14
-	vpermilpd		$ 0x0, %ymm14, %ymm13
+	vperm2f128		$ 0x11, %ymm14, %ymm14, %ymm12
+	vpermilpd		$ 0x0, %ymm12, %ymm13
 	vfnmadd231pd	%ymm1, %ymm13, %ymm2
-	vpermilpd		$ 0xf, %ymm14, %ymm13
+	vpermilpd		$ 0xf, %ymm12, %ymm13
 	vfnmadd231pd	%ymm1, %ymm13, %ymm3
 	vbroadcastsd	8(%r10), %ymm13
 	vmulpd			%ymm1, %ymm13, %ymm1
