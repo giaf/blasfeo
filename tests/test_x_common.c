@@ -97,7 +97,7 @@ void initialize_test_args(struct TestArgs * targs)
 	targs->alpha_l[5] = 50000.0;
 
 	targs->betas = 1;
-	targs->beta_l[0] = 1.0;
+	targs->beta_l[0] = 1.5;
 	targs->beta_l[1] = 0.0;
 	targs->beta_l[2] = 0.0001;
 	targs->beta_l[3] = 0.02;
