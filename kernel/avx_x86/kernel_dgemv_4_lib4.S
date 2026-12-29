@@ -387,19 +387,19 @@ inner_kernel_gemv_add_t_4_lib4:
 
 	vmaskmovpd	0(%edx), %ymm6, %ymm5
 
-	vmovapd	0(%ebx), %ymm4
+	vmaskmovpd	0(%ebx), %ymm6, %ymm4
 	vmulpd	%ymm4, %ymm5, %ymm7
 	vaddpd	%ymm0, %ymm7, %ymm0
 	
-	vmovapd	32(%ebx), %ymm4
+	vmaskmovpd	32(%ebx), %ymm6, %ymm4
 	vmulpd	%ymm4, %ymm5, %ymm7
 	vaddpd	%ymm1, %ymm7, %ymm1
 	
-	vmovapd	64(%ebx), %ymm4
+	vmaskmovpd	64(%ebx), %ymm6, %ymm4
 	vmulpd	%ymm4, %ymm5, %ymm7
 	vaddpd	%ymm2, %ymm7, %ymm2
 
-	vmovapd	96(%ebx), %ymm4
+	vmaskmovpd	96(%ebx), %ymm6, %ymm4
 	vmulpd	%ymm4, %ymm5, %ymm7
 	vaddpd	%ymm3, %ymm7, %ymm3
 

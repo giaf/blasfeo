@@ -34,6 +34,16 @@
 **************************************************************************************************/
 
 
+// C must not be referenced if beta==0.0: read a zero matrix instead
+#define C_ZERO_IF_BETA_ZERO \
+	static double C0[16] = {0}; \
+	if(beta[0]==0.0) \
+		{ \
+		C = C0; \
+		ldc = 4; \
+		}
+
+
 #if defined(TARGET_GENERIC) || defined(TARGET_X86_AMD_BARCELONA) || defined(TARGET_X86_AMD_JAGUAR) || defined(TARGET_X64_INTEL_CORE) || defined(TARGET_X64_AMD_BULLDOZER) || defined(TARGET_ARMV7A_ARM_CORTEX_A15) || defined(TARGET_ARMV7A_ARM_CORTEX_A7) || defined(TARGET_ARMV7A_ARM_CORTEX_A9)
 void kernel_dgemm_nt_4x4_libcccc(int kmax, double *alpha, double *A, int lda, double *B, int ldb, double *beta, double *C, int ldc, double *D, int ldd)
 	{
@@ -49,6 +59,8 @@ void kernel_dgemm_nt_4x4_libcccc(int kmax, double *alpha, double *A, int lda, do
 #else
 	ALIGNED( double CC[16], 64 ) = {0};
 #endif
+
+	C_ZERO_IF_BETA_ZERO
 
 	int k;
 
@@ -2279,6 +2291,8 @@ void kernel_dgemm_nt_4x4_vs_libcccc(int kmax, double *alpha, double *A, int lda,
 	ALIGNED( double CC[16], 64 ) = {0};
 #endif
 
+	C_ZERO_IF_BETA_ZERO
+
 	double alpha1 = 1.0;
 	double beta1 = 0.0;
 
@@ -2537,6 +2551,8 @@ void kernel_dgemm_nt_4x4_lib44cc(int kmax, double *alpha, double *A, double *B, 
 	ALIGNED( double CC[16], 64 ) = {0};
 #endif
 
+	C_ZERO_IF_BETA_ZERO
+
 	double alpha1 = 1.0;
 	double beta1 = 0.0;
 
@@ -2580,6 +2596,8 @@ void kernel_dgemm_nt_4x4_vs_lib44cc(int kmax, double *alpha, double *A, double *
 #else
 	ALIGNED( double CC[16], 64 ) = {0};
 #endif
+
+	C_ZERO_IF_BETA_ZERO
 
 	double alpha1 = 1.0;
 	double beta1 = 0.0;
@@ -2709,6 +2727,8 @@ void kernel_dgemm_nn_4x4_libcccc(int kmax, double *alpha, double *A, int lda, do
 #else
 	ALIGNED( double CC[16], 64 ) = {0};
 #endif
+
+	C_ZERO_IF_BETA_ZERO
 
 	int k;
 
@@ -4940,6 +4960,8 @@ void kernel_dgemm_nn_4x4_vs_libcccc(int kmax, double *alpha, double *A, int lda,
 	ALIGNED( double CC[16], 64 ) = {0};
 #endif
 
+	C_ZERO_IF_BETA_ZERO
+
 	double alpha1 = 1.0;
 	double beta1 = 0.0;
 
@@ -5164,6 +5186,8 @@ void kernel_dgemm_tt_4x4_libcccc(int kmax, double *alpha, double *A, int lda, do
 	ALIGNED( double CC[16], 64 ) = {0};
 #endif
 
+	C_ZERO_IF_BETA_ZERO
+
 	double alpha1 = 1.0;
 	double beta1 = 0.0;
 
@@ -5215,6 +5239,8 @@ void kernel_dgemm_tt_4x4_vs_libcccc(int kmax, double *alpha, double *A, int lda,
 #else
 	ALIGNED( double CC[16], 64 ) = {0};
 #endif
+
+	C_ZERO_IF_BETA_ZERO
 
 	double alpha1 = 1.0;
 	double beta1 = 0.0;
@@ -5349,6 +5375,8 @@ void kernel_dgemm_tt_4x4_libc4cc(int kmax, double *alpha, double *A, int lda, do
 	ALIGNED( double CC[16], 64 ) = {0};
 #endif
 
+	C_ZERO_IF_BETA_ZERO
+
 	double alpha1 = 1.0;
 	double beta1 = 0.0;
 
@@ -5400,6 +5428,8 @@ void kernel_dgemm_tt_4x4_vs_libc4cc(int kmax, double *alpha, double *A, int lda,
 #else
 	ALIGNED( double CC[16], 64 ) = {0};
 #endif
+
+	C_ZERO_IF_BETA_ZERO
 
 	double alpha1 = 1.0;
 	double beta1 = 0.0;

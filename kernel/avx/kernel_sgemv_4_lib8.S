@@ -618,19 +618,19 @@ NAME:
 
 	vmaskmovps	0(%r13), %ymm14, %ymm12
 
-	vmovaps		0(%r11), %ymm8
+	vmaskmovps	0(%r11), %ymm14, %ymm8
 	vmulps		%ymm8, %ymm12, %ymm15
 	vaddps		%ymm0, %ymm15, %ymm0
 	
-	vmovaps		32(%r11), %ymm8
+	vmaskmovps	32(%r11), %ymm14, %ymm8
 	vmulps		%ymm8, %ymm12, %ymm15
 	vaddps		%ymm1, %ymm15, %ymm1
 	
-	vmovaps		64(%r11), %ymm8
+	vmaskmovps	64(%r11), %ymm14, %ymm8
 	vmulps		%ymm8, %ymm12, %ymm15
 	vaddps		%ymm2, %ymm15, %ymm2
 
-	vmovaps		96(%r11), %ymm8
+	vmaskmovps	96(%r11), %ymm14, %ymm8
 	vmulps		%ymm8, %ymm12, %ymm15
 	vaddps		%ymm3, %ymm15, %ymm3
 

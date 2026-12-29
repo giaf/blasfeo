@@ -591,35 +591,35 @@ NAME:
 
 	vmaskmovps	0(%r13), %ymm14, %ymm12
 
-	vmovaps		0(%r11), %ymm8
+	vmaskmovps	0(%r11), %ymm14, %ymm8
 	vmulps		%ymm8, %ymm12, %ymm15
 	vaddps		%ymm0, %ymm15, %ymm0
 	
-	vmovaps		32(%r11), %ymm8
+	vmaskmovps	32(%r11), %ymm14, %ymm8
 	vmulps		%ymm8, %ymm12, %ymm15
 	vaddps		%ymm1, %ymm15, %ymm1
 	
-	vmovaps		64(%r11), %ymm8
+	vmaskmovps	64(%r11), %ymm14, %ymm8
 	vmulps		%ymm8, %ymm12, %ymm15
 	vaddps		%ymm2, %ymm15, %ymm2
 
-	vmovaps		96(%r11), %ymm8
+	vmaskmovps	96(%r11), %ymm14, %ymm8
 	vmulps		%ymm8, %ymm12, %ymm15
 	vaddps		%ymm3, %ymm15, %ymm3
 
-	vmovaps		128(%r11), %ymm8
+	vmaskmovps	128(%r11), %ymm14, %ymm8
 	vmulps		%ymm8, %ymm12, %ymm15
 	vaddps		%ymm4, %ymm15, %ymm4
 
-	vmovaps		160(%r11), %ymm8
+	vmaskmovps	160(%r11), %ymm14, %ymm8
 	vmulps		%ymm8, %ymm12, %ymm15
 	vaddps		%ymm5, %ymm15, %ymm5
 
-	vmovaps		192(%r11), %ymm8
+	vmaskmovps	192(%r11), %ymm14, %ymm8
 	vmulps		%ymm8, %ymm12, %ymm15
 	vaddps		%ymm6, %ymm15, %ymm6
 
-	vmovaps		224(%r11), %ymm8
+	vmaskmovps	224(%r11), %ymm14, %ymm8
 	vmulps		%ymm8, %ymm12, %ymm15
 	vaddps		%ymm7, %ymm15, %ymm7
 

@@ -41,6 +41,7 @@
     "HIGH_PERFORMANCE"
   ],
   "routines": [
+    "gemv_t",
     "gemm_nn",
     "gemm_nt",
     "gemm_tn",

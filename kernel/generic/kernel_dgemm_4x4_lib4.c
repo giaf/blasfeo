@@ -1701,25 +1701,50 @@ void kernel_dgemm_tt_4x4_lib4(int kmax, double *alpha, int offsetA, double *A, i
 	tmp = CC[3+bs*2]; CC[3+bs*2] = CC[2+bs*3]; CC[2+bs*3] = tmp;
 
 	// store
-	D[0+bs*0] = beta[0]*C[0+bs*0] + CC[0+bs*0];
-	D[1+bs*0] = beta[0]*C[1+bs*0] + CC[1+bs*0];
-	D[2+bs*0] = beta[0]*C[2+bs*0] + CC[2+bs*0];
-	D[3+bs*0] = beta[0]*C[3+bs*0] + CC[3+bs*0];
+	if(beta[0]!=0.0)
+		{
+		D[0+bs*0] = beta[0]*C[0+bs*0] + CC[0+bs*0];
+		D[1+bs*0] = beta[0]*C[1+bs*0] + CC[1+bs*0];
+		D[2+bs*0] = beta[0]*C[2+bs*0] + CC[2+bs*0];
+		D[3+bs*0] = beta[0]*C[3+bs*0] + CC[3+bs*0];
 
-	D[0+bs*1] = beta[0]*C[0+bs*1] + CC[0+bs*1];
-	D[1+bs*1] = beta[0]*C[1+bs*1] + CC[1+bs*1];
-	D[2+bs*1] = beta[0]*C[2+bs*1] + CC[2+bs*1];
-	D[3+bs*1] = beta[0]*C[3+bs*1] + CC[3+bs*1];
+		D[0+bs*1] = beta[0]*C[0+bs*1] + CC[0+bs*1];
+		D[1+bs*1] = beta[0]*C[1+bs*1] + CC[1+bs*1];
+		D[2+bs*1] = beta[0]*C[2+bs*1] + CC[2+bs*1];
+		D[3+bs*1] = beta[0]*C[3+bs*1] + CC[3+bs*1];
 
-	D[0+bs*2] = beta[0]*C[0+bs*2] + CC[0+bs*2];
-	D[1+bs*2] = beta[0]*C[1+bs*2] + CC[1+bs*2];
-	D[2+bs*2] = beta[0]*C[2+bs*2] + CC[2+bs*2];
-	D[3+bs*2] = beta[0]*C[3+bs*2] + CC[3+bs*2];
+		D[0+bs*2] = beta[0]*C[0+bs*2] + CC[0+bs*2];
+		D[1+bs*2] = beta[0]*C[1+bs*2] + CC[1+bs*2];
+		D[2+bs*2] = beta[0]*C[2+bs*2] + CC[2+bs*2];
+		D[3+bs*2] = beta[0]*C[3+bs*2] + CC[3+bs*2];
 
-	D[0+bs*3] = beta[0]*C[0+bs*3] + CC[0+bs*3];
-	D[1+bs*3] = beta[0]*C[1+bs*3] + CC[1+bs*3];
-	D[2+bs*3] = beta[0]*C[2+bs*3] + CC[2+bs*3];
-	D[3+bs*3] = beta[0]*C[3+bs*3] + CC[3+bs*3];
+		D[0+bs*3] = beta[0]*C[0+bs*3] + CC[0+bs*3];
+		D[1+bs*3] = beta[0]*C[1+bs*3] + CC[1+bs*3];
+		D[2+bs*3] = beta[0]*C[2+bs*3] + CC[2+bs*3];
+		D[3+bs*3] = beta[0]*C[3+bs*3] + CC[3+bs*3];
+		}
+	else
+		{
+		D[0+bs*0] = CC[0+bs*0];
+		D[1+bs*0] = CC[1+bs*0];
+		D[2+bs*0] = CC[2+bs*0];
+		D[3+bs*0] = CC[3+bs*0];
+
+		D[0+bs*1] = CC[0+bs*1];
+		D[1+bs*1] = CC[1+bs*1];
+		D[2+bs*1] = CC[2+bs*1];
+		D[3+bs*1] = CC[3+bs*1];
+
+		D[0+bs*2] = CC[0+bs*2];
+		D[1+bs*2] = CC[1+bs*2];
+		D[2+bs*2] = CC[2+bs*2];
+		D[3+bs*2] = CC[3+bs*2];
+
+		D[0+bs*3] = CC[0+bs*3];
+		D[1+bs*3] = CC[1+bs*3];
+		D[2+bs*3] = CC[2+bs*3];
+		D[3+bs*3] = CC[3+bs*3];
+		}
 
 	return;
 

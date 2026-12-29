@@ -3,20 +3,20 @@
 
 void call_routines(struct RoutineArgs *args)
 	{
-	// copy input matrix C in D
+	// copy input matrix C in D (NaN if beta==0.0, since then it must not be referenced)
 	int ii, jj;
 	for(jj=0; jj<args->n; jj++)
 		{
 		for(ii=0; ii<args->m; ii++)
 			{
-				args->cD[ii+args->cD_lda*jj] = args->cC[ii+args->cC_lda*jj];
+				args->cD[ii+args->cD_lda*jj] = args->beta==0.0 ? NAN : args->cC[ii+args->cC_lda*jj];
 			}
 		}
 	for(jj=0; jj<args->n; jj++)
 		{
 		for(ii=0; ii<args->m; ii++)
 			{
-				args->bD[ii+args->bD_lda*jj] = args->bC[ii+args->bC_lda*jj];
+				args->bD[ii+args->bD_lda*jj] = args->beta==0.0 ? NAN : args->bC[ii+args->bC_lda*jj];
 			}
 		}
 
@@ -90,4 +90,5 @@ void set_test_args(struct TestArgs *targs)
 	targs->nks = 8;
 
 	targs->alphas = 1;
+	targs->betas = 2; // 1.5, 0.0
 	}

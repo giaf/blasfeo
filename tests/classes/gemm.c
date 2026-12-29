@@ -3,6 +3,23 @@
 
 void call_routines(struct RoutineArgs *args)
 	{
+	struct MAT *sC = args->sC;
+	int ci = args->ci;
+	int cj = args->cj;
+
+	// C must not be referenced if beta==0.0: compute in place on NaN
+	// (not in the reference, such that NaN in both results can not hide an error,
+	// and not in syrk, which does not overwrite the upper triangle)
+#if !defined(SYRK_MN)
+	if(args->beta==0.0)
+		{
+		GESE(args->m, args->n, NAN, args->sD, args->di, args->dj);
+		sC = args->sD;
+		ci = args->di;
+		cj = args->dj;
+		}
+#endif
+
 	// routine call
 	//
 	BLASFEO(ROUTINE)(
@@ -11,7 +28,7 @@ void call_routines(struct RoutineArgs *args)
 		args->sA, args->ai, args->aj,
 		args->sB, args->bi, args->bj,
 		args->beta,
-		args->sC, args->ci, args->cj,
+		sC, ci, cj,
 		args->sD, args->di, args->dj);
 
 	BLASFEO(REF(ROUTINE))(
@@ -106,4 +123,5 @@ void set_test_args(struct TestArgs *targs)
 	targs->nks = 6;
 
 	targs->alphas = 1;
+	targs->betas = 2; // 1.5, 0.0
 	}
