@@ -35,11 +35,6 @@
 
 
 
-// scaled C matrix in gemm; C is not referenced if beta==0.0
-#define BETA_C(X, Y) (beta==0.0 ? 0.0 : beta * XMATEL_C(X, Y))
-
-
-
 //#if ! ( defined(HP_CM) & defined(DP) )
 #if ! defined(HP_CM)
 // dgemm nn
@@ -92,10 +87,20 @@ void REF_GEMM_NN(int m, int n, int k, REAL alpha, struct XMAT *sA, int ai, int a
 				c_01 += XMATEL_A(aai+(ii+0), aaj+kk) * XMATEL_B(bbi+kk, bbj+(jj+1));
 				c_11 += XMATEL_A(aai+(ii+1), aaj+kk) * XMATEL_B(bbi+kk, bbj+(jj+1));
 				}
-			XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + BETA_C(cci+(ii+0), ccj+(jj+0));
-			XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10 + BETA_C(cci+(ii+1), ccj+(jj+0));
-			XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01 + BETA_C(cci+(ii+0), ccj+(jj+1));
-			XMATEL_D(ddi+(ii+1), ddj+(jj+1)) = alpha * c_11 + BETA_C(cci+(ii+1), ccj+(jj+1));
+			if(beta==0.0)
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00;
+				XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10;
+				XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01;
+				XMATEL_D(ddi+(ii+1), ddj+(jj+1)) = alpha * c_11;
+				}
+			else
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+0));
+				XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10 + beta * XMATEL_C(cci+(ii+1), ccj+(jj+0));
+				XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+1));
+				XMATEL_D(ddi+(ii+1), ddj+(jj+1)) = alpha * c_11 + beta * XMATEL_C(cci+(ii+1), ccj+(jj+1));
+				}
 			}
 		for(; ii<m; ii++)
 			{
@@ -106,8 +111,16 @@ void REF_GEMM_NN(int m, int n, int k, REAL alpha, struct XMAT *sA, int ai, int a
 				c_00 += XMATEL_A(aai+(ii+0), aaj+kk) * XMATEL_B(bbi+kk, bbj+(jj+0));
 				c_01 += XMATEL_A(aai+(ii+0), aaj+kk) * XMATEL_B(bbi+kk, bbj+(jj+1));
 				}
-			XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + BETA_C(cci+(ii+0), ccj+(jj+0));
-			XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01 + BETA_C(cci+(ii+0), ccj+(jj+1));
+			if(beta==0.0)
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00;
+				XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01;
+				}
+			else
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+0));
+				XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+1));
+				}
 			}
 		}
 	for(; jj<n; jj++)
@@ -122,8 +135,16 @@ void REF_GEMM_NN(int m, int n, int k, REAL alpha, struct XMAT *sA, int ai, int a
 				c_00 += XMATEL_A(aai+(ii+0), aaj+kk) * XMATEL_B(bbi+kk, bbj+(jj+0));
 				c_10 += XMATEL_A(aai+(ii+1), aaj+kk) * XMATEL_B(bbi+kk, bbj+(jj+0));
 				}
-			XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + BETA_C(cci+(ii+0), ccj+(jj+0));
-			XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10 + BETA_C(cci+(ii+1), ccj+(jj+0));
+			if(beta==0.0)
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00;
+				XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10;
+				}
+			else
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+0));
+				XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10 + beta * XMATEL_C(cci+(ii+1), ccj+(jj+0));
+				}
 			}
 		for(; ii<m; ii++)
 			{
@@ -132,7 +153,14 @@ void REF_GEMM_NN(int m, int n, int k, REAL alpha, struct XMAT *sA, int ai, int a
 				{
 				c_00 += XMATEL_A(aai+(ii+0), aaj+kk) * XMATEL_B(bbi+kk, bbj+(jj+0));
 				}
-			XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + BETA_C(cci+(ii+0), ccj+(jj+0));
+			if(beta==0.0)
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00;
+				}
+			else
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+0));
+				}
 			}
 		}
 	return;
@@ -193,10 +221,20 @@ void REF_GEMM_NT(int m, int n, int k, REAL alpha, struct XMAT *sA, int ai, int a
 				c_01 += XMATEL_A(aai+ii+0, aaj+kk) * XMATEL_B(bbi+jj+1, bbj+kk);
 				c_11 += XMATEL_A(aai+ii+1, aaj+kk) * XMATEL_B(bbi+jj+1, bbj+kk);
 				}
-			XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + BETA_C(cci+(ii+0), ccj+(jj+0));
-			XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10 + BETA_C(cci+(ii+1), ccj+(jj+0));
-			XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01 + BETA_C(cci+(ii+0), ccj+(jj+1));
-			XMATEL_D(ddi+(ii+1), ddj+(jj+1)) = alpha * c_11 + BETA_C(cci+(ii+1), ccj+(jj+1));
+			if(beta==0.0)
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00;
+				XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10;
+				XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01;
+				XMATEL_D(ddi+(ii+1), ddj+(jj+1)) = alpha * c_11;
+				}
+			else
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+0));
+				XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10 + beta * XMATEL_C(cci+(ii+1), ccj+(jj+0));
+				XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+1));
+				XMATEL_D(ddi+(ii+1), ddj+(jj+1)) = alpha * c_11 + beta * XMATEL_C(cci+(ii+1), ccj+(jj+1));
+				}
 			}
 		for(; ii<m; ii++)
 			{
@@ -207,8 +245,16 @@ void REF_GEMM_NT(int m, int n, int k, REAL alpha, struct XMAT *sA, int ai, int a
 				c_00 += XMATEL_A(aai+(ii+0), aaj+kk) * XMATEL_B(bbi+(jj+0), bbj+kk);
 				c_01 += XMATEL_A(aai+(ii+0), aaj+kk) * XMATEL_B(bbi+(jj+1), bbj+kk);
 				}
-			XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + BETA_C(cci+(ii+0), ccj+(jj+0));
-			XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01 + BETA_C(cci+(ii+0), ccj+(jj+1));
+			if(beta==0.0)
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00;
+				XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01;
+				}
+			else
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+0));
+				XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+1));
+				}
 			}
 		}
 	for(; jj<n; jj++)
@@ -223,8 +269,16 @@ void REF_GEMM_NT(int m, int n, int k, REAL alpha, struct XMAT *sA, int ai, int a
 				c_00 += XMATEL_A(aai+(ii+0), aaj+kk) * XMATEL_B(bbi+(jj+0), bbj+kk);
 				c_10 += XMATEL_A(aai+(ii+1), aaj+kk) * XMATEL_B(bbi+(jj+0), bbj+kk);
 				}
-			XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + BETA_C(cci+(ii+0), ccj+(jj+0));
-			XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10 + BETA_C(cci+(ii+1), ccj+(jj+0));
+			if(beta==0.0)
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00;
+				XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10;
+				}
+			else
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+0));
+				XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10 + beta * XMATEL_C(cci+(ii+1), ccj+(jj+0));
+				}
 			}
 		for(; ii<m; ii++)
 			{
@@ -233,7 +287,14 @@ void REF_GEMM_NT(int m, int n, int k, REAL alpha, struct XMAT *sA, int ai, int a
 				{
 				c_00 += XMATEL_A(aai+(ii+0), aaj+kk) * XMATEL_B(bbi+(jj+0), bbj+kk);
 				}
-			XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + BETA_C(cci+(ii+0), ccj+(jj+0));
+			if(beta==0.0)
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00;
+				}
+			else
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+0));
+				}
 			}
 		}
 	return;
@@ -294,10 +355,20 @@ void REF_GEMM_TN(int m, int n, int k, REAL alpha, struct XMAT *sA, int ai, int a
 				c_01 += XMATEL_A(aai+kk, aaj+(ii+0)) * XMATEL_B(bbi+kk, bbj+(jj+1));
 				c_11 += XMATEL_A(aai+kk, aaj+(ii+1)) * XMATEL_B(bbi+kk, bbj+(jj+1));
 				}
-			XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + BETA_C(cci+(ii+0), ccj+(jj+0));
-			XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10 + BETA_C(cci+(ii+1), ccj+(jj+0));
-			XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01 + BETA_C(cci+(ii+0), ccj+(jj+1));
-			XMATEL_D(ddi+(ii+1), ddj+(jj+1)) = alpha * c_11 + BETA_C(cci+(ii+1), ccj+(jj+1));
+			if(beta==0.0)
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00;
+				XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10;
+				XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01;
+				XMATEL_D(ddi+(ii+1), ddj+(jj+1)) = alpha * c_11;
+				}
+			else
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+0));
+				XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10 + beta * XMATEL_C(cci+(ii+1), ccj+(jj+0));
+				XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+1));
+				XMATEL_D(ddi+(ii+1), ddj+(jj+1)) = alpha * c_11 + beta * XMATEL_C(cci+(ii+1), ccj+(jj+1));
+				}
 			}
 		for(; ii<m; ii++)
 			{
@@ -308,8 +379,16 @@ void REF_GEMM_TN(int m, int n, int k, REAL alpha, struct XMAT *sA, int ai, int a
 				c_00 += XMATEL_A(aai+kk, aaj+(ii+0)) * XMATEL_B(bbi+kk, bbj+(jj+0));
 				c_01 += XMATEL_A(aai+kk, aaj+(ii+0)) * XMATEL_B(bbi+kk, bbj+(jj+1));
 				}
-			XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + BETA_C(cci+(ii+0), ccj+(jj+0));
-			XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01 + BETA_C(cci+(ii+0), ccj+(jj+1));
+			if(beta==0.0)
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00;
+				XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01;
+				}
+			else
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+0));
+				XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+1));
+				}
 			}
 		}
 	for(; jj<n; jj++)
@@ -324,8 +403,16 @@ void REF_GEMM_TN(int m, int n, int k, REAL alpha, struct XMAT *sA, int ai, int a
 				c_00 += XMATEL_A(aai+kk, aaj+(ii+0)) * XMATEL_B(bbi+kk, bbj+(jj+0));
 				c_10 += XMATEL_A(aai+kk, aaj+(ii+1)) * XMATEL_B(bbi+kk, bbj+(jj+0));
 				}
-			XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + BETA_C(cci+(ii+0), ccj+(jj+0));
-			XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10 + BETA_C(cci+(ii+1), ccj+(jj+0));
+			if(beta==0.0)
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00;
+				XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10;
+				}
+			else
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+0));
+				XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10 + beta * XMATEL_C(cci+(ii+1), ccj+(jj+0));
+				}
 			}
 		for(; ii<m; ii++)
 			{
@@ -334,7 +421,14 @@ void REF_GEMM_TN(int m, int n, int k, REAL alpha, struct XMAT *sA, int ai, int a
 				{
 				c_00 += XMATEL_A(aai+kk, aaj+(ii+0)) * XMATEL_B(bbi+kk, bbj+(jj+0));
 				}
-			XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + BETA_C(cci+(ii+0), ccj+(jj+0));
+			if(beta==0.0)
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00;
+				}
+			else
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+0));
+				}
 			}
 		}
 	return;
@@ -395,10 +489,20 @@ void REF_GEMM_TT(int m, int n, int k, REAL alpha, struct XMAT *sA, int ai, int a
 				c_01 += XMATEL_A(aai+kk, aaj+(ii+0)) * XMATEL_B(bbi+(jj+1), bbj+kk);
 				c_11 += XMATEL_A(aai+kk, aaj+(ii+1)) * XMATEL_B(bbi+(jj+1), bbj+kk);
 				}
-			XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + BETA_C(cci+(ii+0), ccj+(jj+0));
-			XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10 + BETA_C(cci+(ii+1), ccj+(jj+0));
-			XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01 + BETA_C(cci+(ii+0), ccj+(jj+1));
-			XMATEL_D(ddi+(ii+1), ddj+(jj+1)) = alpha * c_11 + BETA_C(cci+(ii+1), ccj+(jj+1));
+			if(beta==0.0)
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00;
+				XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10;
+				XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01;
+				XMATEL_D(ddi+(ii+1), ddj+(jj+1)) = alpha * c_11;
+				}
+			else
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+0));
+				XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10 + beta * XMATEL_C(cci+(ii+1), ccj+(jj+0));
+				XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+1));
+				XMATEL_D(ddi+(ii+1), ddj+(jj+1)) = alpha * c_11 + beta * XMATEL_C(cci+(ii+1), ccj+(jj+1));
+				}
 			}
 		for(; ii<m; ii++)
 			{
@@ -409,8 +513,16 @@ void REF_GEMM_TT(int m, int n, int k, REAL alpha, struct XMAT *sA, int ai, int a
 				c_00 += XMATEL_A(aai+kk, aaj+(ii+0)) * XMATEL_B(bbi+(jj+0), bbj+kk);
 				c_01 += XMATEL_A(aai+kk, aaj+(ii+0)) * XMATEL_B(bbi+(jj+1), bbj+kk);
 				}
-			XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + BETA_C(cci+(ii+0), ccj+(jj+0));
-			XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01 + BETA_C(cci+(ii+0), ccj+(jj+1));
+			if(beta==0.0)
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00;
+				XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01;
+				}
+			else
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+0));
+				XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = alpha * c_01 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+1));
+				}
 			}
 		}
 	for(; jj<n; jj++)
@@ -425,8 +537,16 @@ void REF_GEMM_TT(int m, int n, int k, REAL alpha, struct XMAT *sA, int ai, int a
 				c_00 += XMATEL_A(aai+kk, aaj+(ii+0)) * XMATEL_B(bbi+(jj+0), bbj+kk);
 				c_10 += XMATEL_A(aai+kk, aaj+(ii+1)) * XMATEL_B(bbi+(jj+0), bbj+kk);
 				}
-			XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + BETA_C(cci+(ii+0), ccj+(jj+0));
-			XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10 + BETA_C(cci+(ii+1), ccj+(jj+0));
+			if(beta==0.0)
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00;
+				XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10;
+				}
+			else
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+0));
+				XMATEL_D(ddi+(ii+1), ddj+(jj+0)) = alpha * c_10 + beta * XMATEL_C(cci+(ii+1), ccj+(jj+0));
+				}
 			}
 		for(; ii<m; ii++)
 			{
@@ -435,7 +555,14 @@ void REF_GEMM_TT(int m, int n, int k, REAL alpha, struct XMAT *sA, int ai, int a
 				{
 				c_00 += XMATEL_A(aai+kk, aaj+(ii+0)) * XMATEL_B(bbi+(jj+0), bbj+kk);
 				}
-			XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + BETA_C(cci+(ii+0), ccj+(jj+0));
+			if(beta==0.0)
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00;
+				}
+			else
+				{
+				XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = alpha * c_00 + beta * XMATEL_C(cci+(ii+0), ccj+(jj+0));
+				}
 			}
 		}
 	return;
