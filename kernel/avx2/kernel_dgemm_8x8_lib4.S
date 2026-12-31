@@ -2445,8 +2445,8 @@ NAME:
 	jl				20f // scale col + ret
 
 	vpermilpd		$ 0x3, %xmm0, %xmm12
-	vpermilpd		$ 0x3, %xmm1, %xmm15
 	vmulsd			%xmm12, %xmm12, %xmm13
+	vpermilpd		$ 0x3, %xmm1, %xmm15
 	vfnmadd231sd	%xmm14, %xmm13, %xmm15
 
 	vpermpd			$ 0x00, %ymm14, %ymm14
@@ -2498,8 +2498,8 @@ NAME:
 	jl				21f // scale col + ret
 
 	vextractf128	$ 0x1, %ymm1, %xmm12
-	vextractf128	$ 0x1, %ymm2, %xmm15
 	vmulsd			%xmm12, %xmm12, %xmm13
+	vextractf128	$ 0x1, %ymm2, %xmm15
 	vfnmadd231sd	%xmm14, %xmm13, %xmm15
 
 	vpermpd			$ 0x00, %ymm14, %ymm14
@@ -2548,8 +2548,8 @@ NAME:
 	jl				22f // scale col + ret
 
 	vpermpd			$ 0xff, %ymm2, %ymm12
-	vpermpd			$ 0xff, %ymm3, %ymm15
 	vmulsd			%xmm12, %xmm12, %xmm13
+	vpermpd			$ 0xff, %ymm3, %ymm15
 	vfnmadd231sd	%xmm14, %xmm13, %xmm15
 
 	vpermpd			$ 0x00, %ymm14, %ymm14
@@ -2594,8 +2594,8 @@ NAME:
 	jl				23f // scale col + ret
 
 	vmovsd			%xmm7, %xmm7, %xmm12
-	vmovsd			%xmm8, %xmm8, %xmm15
 	vmulsd			%xmm12, %xmm12, %xmm13
+	vmovsd			%xmm8, %xmm8, %xmm15
 	vfnmadd231sd	%xmm14, %xmm13, %xmm15
 
 	vpermpd			$ 0x00, %ymm14, %ymm14
@@ -2634,8 +2634,8 @@ NAME:
 	jl				24f // scale col + ret
 
 	vpermilpd		$ 0x3, %xmm8, %xmm12
-	vpermilpd		$ 0x3, %xmm9, %xmm15
 	vmulsd			%xmm12, %xmm12, %xmm13
+	vpermilpd		$ 0x3, %xmm9, %xmm15
 	vfnmadd231sd	%xmm14, %xmm13, %xmm15
 
 	vpermpd			$ 0x00, %ymm14, %ymm14
@@ -2669,8 +2669,8 @@ NAME:
 	jl				25f // scale col + ret
 
 	vextractf128	$ 0x1, %ymm9, %xmm12
-	vextractf128	$ 0x1, %ymm10, %xmm15
 	vmulsd			%xmm12, %xmm12, %xmm13
+	vextractf128	$ 0x1, %ymm10, %xmm15
 	vfnmadd231sd	%xmm14, %xmm13, %xmm15
 
 	vpermpd			$ 0x00, %ymm14, %ymm14
@@ -2702,8 +2702,8 @@ NAME:
 	jl				26f // scale col + ret
 
 	vpermpd			$ 0xff, %ymm10, %ymm12
-	vpermpd			$ 0xff, %ymm11, %ymm15
 	vmulsd			%xmm12, %xmm12, %xmm13
+	vpermpd			$ 0xff, %ymm11, %ymm15
 	vfnmadd231sd	%xmm14, %xmm13, %xmm15
 
 	vpermpd			$ 0x00, %ymm14, %ymm14
@@ -2867,8 +2867,8 @@ NAME:
 	vmovsd			%xmm13, 0(%r10)
 
 	vpermilpd		$ 0x3, %xmm0, %xmm12
-	vpermilpd		$ 0x3, %xmm1, %xmm15
 	vmulsd			%xmm12, %xmm12, %xmm13
+	vpermilpd		$ 0x3, %xmm1, %xmm15
 	vfnmadd231sd	%xmm14, %xmm13, %xmm15
 
 	vpermpd			$ 0x00, %ymm14, %ymm14
@@ -2917,8 +2917,8 @@ NAME:
 	vmovsd			%xmm13, 8(%r10)
 
 	vextractf128	$ 0x1, %ymm1, %xmm12
-	vextractf128	$ 0x1, %ymm2, %xmm15
 	vmulsd			%xmm12, %xmm12, %xmm13
+	vextractf128	$ 0x1, %ymm2, %xmm15
 	vfnmadd231sd	%xmm14, %xmm13, %xmm15
 
 	vpermpd			$ 0x00, %ymm14, %ymm14
@@ -2964,8 +2964,8 @@ NAME:
 	vmovsd			%xmm13, 16(%r10)
 
 	vpermpd			$ 0xff, %ymm2, %ymm12
-	vpermpd			$ 0xff, %ymm3, %ymm15
 	vmulsd			%xmm12, %xmm12, %xmm13
+	vpermpd			$ 0xff, %ymm3, %ymm15
 	vfnmadd231sd	%xmm14, %xmm13, %xmm15
 
 	vpermpd			$ 0x00, %ymm14, %ymm14
@@ -3007,8 +3007,8 @@ NAME:
 	vmovsd			%xmm13, 24(%r10)
 
 	vmovsd			%xmm7, %xmm7, %xmm12
-	vmovsd			%xmm8, %xmm8, %xmm15
 	vmulsd			%xmm12, %xmm12, %xmm13
+	vmovsd			%xmm8, %xmm8, %xmm15
 	vfnmadd231sd	%xmm14, %xmm13, %xmm15
 
 	vpermpd			$ 0x00, %ymm14, %ymm14
@@ -3044,8 +3044,8 @@ NAME:
 	vmovsd			%xmm13, 32(%r10)
 
 	vpermilpd		$ 0x3, %xmm8, %xmm12
-	vpermilpd		$ 0x3, %xmm9, %xmm15
 	vmulsd			%xmm12, %xmm12, %xmm13
+	vpermilpd		$ 0x3, %xmm9, %xmm15
 	vfnmadd231sd	%xmm14, %xmm13, %xmm15
 
 	vpermpd			$ 0x00, %ymm14, %ymm14
@@ -3076,8 +3076,8 @@ NAME:
 	vmovsd			%xmm13, 40(%r10)
 
 	vextractf128	$ 0x1, %ymm9, %xmm12
-	vextractf128	$ 0x1, %ymm10, %xmm15
 	vmulsd			%xmm12, %xmm12, %xmm13
+	vextractf128	$ 0x1, %ymm10, %xmm15
 	vfnmadd231sd	%xmm14, %xmm13, %xmm15
 
 	vpermpd			$ 0x00, %ymm14, %ymm14
@@ -3106,8 +3106,8 @@ NAME:
 	vmovsd			%xmm13, 48(%r10)
 
 	vpermpd			$ 0xff, %ymm10, %ymm12
-	vpermpd			$ 0xff, %ymm11, %ymm15
 	vmulsd			%xmm12, %xmm12, %xmm13
+	vpermpd			$ 0xff, %ymm11, %ymm15
 	vfnmadd231sd	%xmm14, %xmm13, %xmm15
 
 	vpermpd			$ 0x00, %ymm14, %ymm14
