@@ -7464,8 +7464,8 @@ FUN_END(inner_kernel_dgemm_nt_12x4_lib4)
 
 	vpermilpd		$ 0x3, %xmm0, %xmm12
 	vpermilpd		$ 0x3, %xmm1, %xmm15
-	vmulsd			%xmm12, %xmm14, %xmm13
-	vfnmadd231sd	%xmm12, %xmm13, %xmm15
+	vmulsd			%xmm12, %xmm12, %xmm13
+	vfnmadd231sd	%xmm14, %xmm13, %xmm15
 
 	vpermpd			$ 0x00, %ymm14, %ymm14
 	vmulpd			%ymm0, %ymm14, %ymm14
@@ -7507,8 +7507,8 @@ FUN_END(inner_kernel_dgemm_nt_12x4_lib4)
 
 	vextractf128	$ 0x1, %ymm1, %xmm12
 	vextractf128	$ 0x1, %ymm2, %xmm15
-	vmulsd			%xmm12, %xmm14, %xmm13
-	vfnmadd231sd	%xmm12, %xmm13, %xmm15
+	vmulsd			%xmm12, %xmm12, %xmm13
+	vfnmadd231sd	%xmm14, %xmm13, %xmm15
 
 	vpermpd			$ 0x00, %ymm14, %ymm14
 	vmulpd			%ymm1, %ymm14, %ymm14
@@ -7546,8 +7546,8 @@ FUN_END(inner_kernel_dgemm_nt_12x4_lib4)
 
 	vpermpd			$ 0xff, %ymm2, %ymm12
 	vpermpd			$ 0xff, %ymm3, %ymm15
-	vmulsd			%xmm12, %xmm14, %xmm13
-	vfnmadd231sd	%xmm12, %xmm13, %xmm15
+	vmulsd			%xmm12, %xmm12, %xmm13
+	vfnmadd231sd	%xmm14, %xmm13, %xmm15
 
 	vpermpd			$ 0x00, %ymm14, %ymm14
 	vmulpd			%ymm2, %ymm14, %ymm14
@@ -7670,8 +7670,8 @@ FUN_END(inner_kernel_dgemm_nt_12x4_lib4)
 
 	vpermilpd		$ 0x3, %xmm0, %xmm12
 	vpermilpd		$ 0x3, %xmm1, %xmm15
-	vmulsd			%xmm12, %xmm14, %xmm13
-	vfnmadd231sd	%xmm12, %xmm13, %xmm15
+	vmulsd			%xmm12, %xmm12, %xmm13
+	vfnmadd231sd	%xmm14, %xmm13, %xmm15
 
 	vpermpd			$ 0x00, %ymm14, %ymm14
 	vmulpd			%ymm0, %ymm14, %ymm14
@@ -7710,8 +7710,8 @@ FUN_END(inner_kernel_dgemm_nt_12x4_lib4)
 
 	vextractf128	$ 0x1, %ymm1, %xmm12
 	vextractf128	$ 0x1, %ymm2, %xmm15
-	vmulsd			%xmm12, %xmm14, %xmm13
-	vfnmadd231sd	%xmm12, %xmm13, %xmm15
+	vmulsd			%xmm12, %xmm12, %xmm13
+	vfnmadd231sd	%xmm14, %xmm13, %xmm15
 
 	vpermpd			$ 0x00, %ymm14, %ymm14
 	vmulpd			%ymm1, %ymm14, %ymm14
@@ -7746,8 +7746,8 @@ FUN_END(inner_kernel_dgemm_nt_12x4_lib4)
 
 	vpermpd			$ 0xff, %ymm2, %ymm12
 	vpermpd			$ 0xff, %ymm3, %ymm15
-	vmulsd			%xmm12, %xmm14, %xmm13
-	vfnmadd231sd	%xmm12, %xmm13, %xmm15
+	vmulsd			%xmm12, %xmm12, %xmm13
+	vfnmadd231sd	%xmm14, %xmm13, %xmm15
 
 	vpermpd			$ 0x00, %ymm14, %ymm14
 	vmulpd			%ymm2, %ymm14, %ymm14
