@@ -3344,6 +3344,8 @@ NAME:
 	FUN_START(inner_edge_dpotrf_4x4_vs_lib4)
 #endif
 
+#if 0
+
 	vxorpd	%ymm15, %ymm15, %ymm15 // 0.0
 #if defined(OS_LINUX) | defined(OS_WINDOWS)
 	vmovsd	.LC04(%rip), %xmm14 // 1.0
@@ -3444,6 +3446,173 @@ NAME:
 	jmp				8b
 
 0:
+
+#else
+
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovsd			.LC04(%rip), %xmm14 // 1.0
+#elif defined(OS_MAC)
+	vmovsd			LC04(%rip), %xmm14 // 1.0
+#endif
+	vmovsd			%xmm0, %xmm0, %xmm15
+	vxorpd			%ymm12, %ymm12, %ymm12 // 0.0
+	vucomisd		%xmm12, %xmm15 // d_00 > 0.0 ?
+	jbe				1f
+	vdivsd			%xmm15, %xmm14, %xmm14
+	vsqrtsd			%xmm15, %xmm15, %xmm15
+2:
+	vmulpd			%xmm15, %xmm14, %xmm13
+	vmovsd			%xmm13, 0(%r10)
+
+	cmpl			$ 2, %r11d
+	jl				20f // scale col + ret
+
+	vpermilpd		$ 0x3, %xmm0, %xmm12
+	vpermilpd		$ 0x3, %xmm1, %xmm15
+	vmulsd			%xmm12, %xmm14, %xmm13
+	vfnmadd231sd	%xmm12, %xmm13, %xmm15
+
+	vpermpd			$ 0x00, %ymm14, %ymm14
+	vmulpd			%ymm0, %ymm14, %ymm14
+
+	vpermpd			$ 0x55, %ymm14, %ymm13
+	vfnmadd231pd	%ymm0, %ymm13, %ymm1
+	vperm2f128		$ 0x11, %ymm14, %ymm14, %ymm12
+	vpermilpd		$ 0x0, %ymm12, %ymm13
+	vfnmadd231pd	%ymm0, %ymm13, %ymm2
+	vpermilpd		$ 0xf, %ymm12, %ymm13
+	vfnmadd231pd	%ymm0, %ymm13, %ymm3
+	vbroadcastsd	0(%r10), %ymm13
+	vmulpd			%ymm0, %ymm13, %ymm0
+
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovsd			.LC04(%rip), %xmm14 // 1.0
+#elif defined(OS_MAC)
+	vmovsd			LC04(%rip), %xmm14 // 1.0
+#endif
+	vxorpd			%ymm12, %ymm12, %ymm12 // 0.0
+	vucomisd		%xmm12, %xmm15 // d_11 > 0.0 ?
+	jbe				3f
+	vdivsd			%xmm15, %xmm14, %xmm14
+	vsqrtsd			%xmm15, %xmm15, %xmm15
+4:
+	vmulpd			%xmm15, %xmm14, %xmm13
+	vmovsd			%xmm13, 8(%r10)
+
+	cmpl			$ 3, %r11d
+	jl				21f // scale col + ret
+
+	vextractf128	$ 0x1, %ymm1, %xmm12
+	vextractf128	$ 0x1, %ymm2, %xmm15
+	vmulsd			%xmm12, %xmm14, %xmm13
+	vfnmadd231sd	%xmm12, %xmm13, %xmm15
+
+	vpermpd			$ 0x00, %ymm14, %ymm14
+	vmulpd			%ymm1, %ymm14, %ymm14
+
+	vperm2f128		$ 0x11, %ymm14, %ymm14, %ymm12
+	vpermilpd		$ 0x0, %ymm12, %ymm13
+	vfnmadd231pd	%ymm1, %ymm13, %ymm2
+	vpermilpd		$ 0xf, %ymm12, %ymm13
+	vfnmadd231pd	%ymm1, %ymm13, %ymm3
+	vbroadcastsd	8(%r10), %ymm13
+	vmulpd			%ymm1, %ymm13, %ymm1
+
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovsd			.LC04(%rip), %xmm14 // 1.0
+#elif defined(OS_MAC)
+	vmovsd			LC04(%rip), %xmm14 // 1.0
+#endif
+	vxorpd			%ymm12, %ymm12, %ymm12 // 0.0
+	vucomisd		%xmm12, %xmm15 // d_22 > 0.0 ?
+	jbe				5f
+	vdivsd			%xmm15, %xmm14, %xmm14
+	vsqrtsd			%xmm15, %xmm15, %xmm15
+6:
+	vmulpd			%xmm15, %xmm14, %xmm13
+	vmovsd			%xmm13, 16(%r10)
+
+	cmpl			$ 4, %r11d
+	jl				22f // scale col + ret
+
+	vpermpd			$ 0xff, %ymm2, %ymm12
+	vpermpd			$ 0xff, %ymm3, %ymm15
+	vmulsd			%xmm12, %xmm14, %xmm13
+	vfnmadd231sd	%xmm12, %xmm13, %xmm15
+
+	vpermpd			$ 0x00, %ymm14, %ymm14
+	vmulpd			%ymm2, %ymm14, %ymm14
+
+	vpermpd			$ 0xff, %ymm14, %ymm13
+	vfnmadd231pd	%ymm2, %ymm13, %ymm3
+	vbroadcastsd	16(%r10), %ymm13
+	vmulpd			%ymm2, %ymm13, %ymm2
+
+#if defined(OS_LINUX) | defined(OS_WINDOWS)
+	vmovsd			.LC04(%rip), %xmm14 // 1.0
+#elif defined(OS_MAC)
+	vmovsd			LC04(%rip), %xmm14 // 1.0
+#endif
+	vxorpd			%ymm12, %ymm12, %ymm12 // 0.0
+	vucomisd		%xmm12, %xmm15 // d_33 > 0.0 ?
+	jbe				7f
+	vdivsd			%xmm15, %xmm14, %xmm14
+	vsqrtsd			%xmm15, %xmm15, %xmm15
+8:
+	vmulpd			%xmm15, %xmm14, %xmm13
+	vmovsd			%xmm13, 24(%r10)
+
+	vpermpd			$ 0x00, %ymm13, %ymm13
+	//vbroadcastsd	24(%r10), %ymm13
+	vmulpd			%ymm3, %ymm13, %ymm3
+
+	jmp				0f
+
+1:
+	vxorpd			%ymm14, %ymm14, %ymm14
+	vxorpd			%ymm15, %ymm15, %ymm15
+	jmp				2b
+
+3:
+	vxorpd			%ymm14, %ymm14, %ymm14
+	vxorpd			%ymm15, %ymm15, %ymm15
+	jmp				4b
+
+5:
+	vxorpd			%ymm14, %ymm14, %ymm14
+	vxorpd			%ymm15, %ymm15, %ymm15
+	jmp				6b
+
+7:
+	vxorpd			%ymm14, %ymm14, %ymm14
+	vxorpd			%ymm15, %ymm15, %ymm15
+	jmp				8b
+
+20:
+
+	vbroadcastsd	0(%r10), %ymm13
+	vmulpd			%ymm0, %ymm13, %ymm0
+
+	jmp				0f // ret
+
+21:
+
+	vbroadcastsd	8(%r10), %ymm13
+	vmulpd			%ymm1, %ymm13, %ymm1
+
+	jmp				0f // ret
+
+22:
+
+	vbroadcastsd	16(%r10), %ymm13
+	vmulpd			%ymm2, %ymm13, %ymm2
+
+	jmp				0f // ret
+
+0:
+
+#endif
+
 	#if MACRO_LEVEL>=1
 	.endm
 #else
