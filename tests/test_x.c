@@ -112,8 +112,8 @@ int main()
 	int nis, njs, nks;
 
 	// coefficients
-	int alphas;
-	int aa;
+	int alphas, betas;
+	int ab;
 
 	blasfeo_timer timer;
 
@@ -268,6 +268,7 @@ int main()
 	njs = targs.njs;
 	nks = targs.nks;
 	alphas = targs.alphas;
+	betas = targs.betas;
 
 	bad_calls = 0;
 
@@ -312,22 +313,23 @@ int main()
 	args.cipiv = cipiv;
 
 	// blas matrices (column major)
-	args.bA = cA;
+	args.bA = bA;
 	args.bA_lda = n;
-	args.bA_po = cA_po;
+	args.bA_po = bA_po;
 	args.bA_po_lda = n;
-	args.bB = cB;
+	args.bB = bB;
 	args.bB_lda = n;
-	args.bC = cC;
+	args.bC = bC;
 	args.bC_lda = n;
-	args.bD = cD;
+	args.bD = bD;
 	args.bD_lda = n;
 	args.bipiv = bipiv;
 
 	// loop over alphas/betas
-	for (aa = 0; aa < alphas; aa++)
+	for (ab = 0; ab < alphas*betas; ab++)
 		{
-		REAL alpha = targs.alpha_l[aa];
+		REAL alpha = targs.alpha_l[ab/betas];
+		REAL beta = targs.beta_l[ab%betas];
 
 		// loop over column matrix dimension
 		/* for (ni = ni0; ni < ni0+nis; ni++) */
@@ -359,10 +361,13 @@ int main()
 									{
 
 									// reset result D
-									GESE_REF(n, n, -1.0, &rD, 0, 0);
-									GESE(n, n, -1.0, &sD, 0, 0);
+#ifdef TEST_BLAS_API
 									for(ii=0; ii<n*n; ii++) cD[ii] = -1.0;
 									for(ii=0; ii<n*n; ii++) bD[ii] = -1.0;
+#else
+									GESE_REF(n, n, -1.0, &rD, 0, 0);
+									GESE(n, n, -1.0, &sD, 0, 0);
+#endif
 
 									// load current iteration arguments
 									args.ai = ai;
@@ -382,6 +387,7 @@ int main()
 									args.k = nk;
 
 									args.alpha = alpha;
+									args.beta = beta;
 
 									int error = test_routine(&args, &bad_calls);
 
