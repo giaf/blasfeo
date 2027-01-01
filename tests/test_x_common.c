@@ -97,7 +97,7 @@ void initialize_test_args(struct TestArgs * targs)
 	targs->alpha_l[5] = 50000.0;
 
 	targs->betas = 1;
-	targs->beta_l[0] = 1.0;
+	targs->beta_l[0] = 1.5;
 	targs->beta_l[1] = 0.0;
 	targs->beta_l[2] = 0.0001;
 	targs->beta_l[3] = 0.02;
@@ -333,7 +333,8 @@ int GECMP_BLASFEOAPI(
 			// reference mat
 			REAL rbi = BLASFEO_MATEL(rD, bi+ii, bj+jj);
 
-			if ( (sbi != rbi) & ( fabs(sbi-rbi) > REL_TOL*(fabs(sbi)+fabs(rbi)) ) & ( fabs(sbi-rbi) > REL_TOL))
+			// negated comparisons such that NaN is an error
+			if ( (sbi != rbi) & (isfinite(rbi)!=0) & !( fabs(sbi-rbi) <= REL_TOL*(fabs(sbi)+fabs(rbi)) ) & !( fabs(sbi-rbi) <= REL_TOL))
 				{
 					*err_i = bi+ii;
 					*err_j = bj+jj;
@@ -376,7 +377,8 @@ int GECMP_BLASAPI(int m, int n, int bi, int bj, REAL *cD, int cD_lda, REAL *bD, 
 			// reference mat
 			REAL rbi = bD[ii+bD_lda*jj];
 
-			if ( (sbi != rbi) & ( fabs(sbi-rbi) > REL_TOL*(fabs(sbi)+fabs(rbi)) ) & ( fabs(sbi-rbi) > REL_TOL))
+			// negated comparisons such that NaN is an error
+			if ( (sbi != rbi) & (isfinite(rbi)!=0) & !( fabs(sbi-rbi) <= REL_TOL*(fabs(sbi)+fabs(rbi)) ) & !( fabs(sbi-rbi) <= REL_TOL))
 				{
 					*err_i = ii;
 					*err_j = jj;

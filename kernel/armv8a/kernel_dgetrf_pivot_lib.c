@@ -44,6 +44,9 @@
 void kernel_dgetrf_pivot_12_vs_lib(int m, double *C, int ldc, double *pd, int* ipiv, int n)
 	{
 
+	if(m<=0 || n<=0)
+		return;
+
 	const int ps = 4;
 
 #if defined(TARGET_X64_INTEL_HASWELL) | defined(TARGET_ARMV8A_ARM_CORTEX_A53)
@@ -161,6 +164,9 @@ void kernel_dgetrf_pivot_12_vs_lib(int m, double *C, int ldc, double *pd, int* i
 // m>=1 and n={5,6,7,8}
 void kernel_dgetrf_pivot_8_vs_lib(int m, double *C, int ldc, double *pd, int* ipiv, int n)
 	{
+
+	if(m<=0 || n<=0)
+		return;
 
 #if defined(TARGET_X64_INTEL_HASWELL) | defined(TARGET_ARMV8A_ARM_CORTEX_A53)
 	ALIGNED( double pU0[3*4*K_MAX_STACK], 64 );

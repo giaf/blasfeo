@@ -5,6 +5,7 @@ import jinja2 as jn
 import sys
 import json
 import argparse
+import itertools
 import re
 from hashlib import sha1
 from pathlib import Path
@@ -134,16 +135,30 @@ class BlasfeoTestset:
 		self._success_n = 0
 		self._errors_n = 0
 
-		self._total_n =\
-			len(set(self.specs["routines"]))\
-			* len(self.specs["TARGET"])\
-			* len(self.specs["K_MAX_STACK"])\
-			* len(self.specs["PACKING_ALG"])\
-			* len(self.specs["precisions"])\
-			* len(self.specs["apis"])
+		if sys.platform == "darwin" and "ARMV8A_ARM_CORTEX_A53" in self.specs["TARGET"]:
+			print("Skipping TARGET=ARMV8A_ARM_CORTEX_A53 on macOS")
+			self.specs["TARGET"].remove("ARMV8A_ARM_CORTEX_A53")
 
 		# build standard testset skelethon
 		self.build_testset()
+
+		self._total_n = len(self.testset["scheduled_routines"]) * sum(1 for _ in self.configurations())
+
+	def configurations(self):
+		# library flags of each run_testset call, only the ones to be updated
+
+		for la in self.specs["LA"]:
+
+			# run only once and last, with the other flags as they are
+			if la in ("REFERENCE", "EXTERNAL_BLAS_WRAPPER"):
+				yield {"LA": la}
+				return
+
+			for mf, target, max_stack, alg in itertools.product(
+				self.specs["MF"], self.specs["TARGET"], self.specs["K_MAX_STACK"], self.specs["PACKING_ALG"]):
+
+				yield OrderedDict([("LA", la), ("MF", mf), ("TARGET", target),
+					("K_MAX_STACK", max_stack), ("PACKING_ALG", alg)])
 
 	def parse_routine_options(self, routine_name, available_flags):
 
@@ -243,41 +258,17 @@ class BlasfeoTestset:
 	def run_all(self):
 		# tune the testset and run
 
-		for la in self.specs["LA"]:
-			self.testset["blasfeo_flags"]["LA"]=la
-			self.testset["test_macros"]["BLASFEO_LA"]=la
+		macro_names = {"LA": "BLASFEO_LA", "MF": "BLASFEO_MF", "TARGET": "BLASFEO_TARGET", "PACKING_ALG": "PACKING_ALG"}
 
-			if la=="REFERENCE":
-				self.run_testset()
-				break
+		for flags in self.configurations():
+			self.testset["blasfeo_flags"].update(flags)
+			for flag, macro in macro_names.items():
+				if flag in flags:
+					self.testset["test_macros"][macro] = flags[flag]
 
-			if la=="EXTERNAL_BLAS_WRAPPER":
-				self.run_testset()
-				break
+			print("\n## Testing " + " ".join("{}={}".format(k, v) for k, v in flags.items()))
 
-			for mf in self.specs["MF"]:
-				self.testset["blasfeo_flags"]["MF"]=mf
-				self.testset["test_macros"]["BLASFEO_MF"]=mf
-
-				for target in self.specs["TARGET"]:
-
-					if sys.platform == "darwin" and target == "ARMV8A_ARM_CORTEX_A53":
-						print("Skipping TARGET=ARMV8A_ARM_CORTEX_A53 on macOS")
-						continue
-
-					self.testset["blasfeo_flags"]["TARGET"]=target
-					self.testset["test_macros"]["BLASFEO_TARGET"]=target
-
-					for max_stack in self.specs["K_MAX_STACK"]:
-						self.testset["blasfeo_flags"]["K_MAX_STACK"]=max_stack
-
-						print("\n## Testing {la}:{target} kswitch={max_stack}".format(target=target, la=la, max_stack=max_stack))
-
-						for alg in self.specs["PACKING_ALG"]:
-							self.testset["blasfeo_flags"]["PACKING_ALG"]=alg
-							self.testset["test_macros"]["PACKING_ALG"]=alg
-
-							self.run_testset()
+			self.run_testset()
 
 	def is_lib_updated(self):
 

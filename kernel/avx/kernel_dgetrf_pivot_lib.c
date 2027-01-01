@@ -1328,6 +1328,9 @@ void kernel_dgetrf_pivot_8_lib(int m, double *pA, int lda, double *inv_diag_A, i
 void kernel_dgetrf_pivot_8_vs_lib(int m, double *C, int ldc, double *pd, int* ipiv, int n)
 	{
 
+	if(m<=0 || n<=0)
+		return;
+
 #if defined(TARGET_X64_INTEL_HASWELL) | defined(TARGET_ARMV8A_ARM_CORTEX_A53)
 	ALIGNED( double pU0[3*4*K_MAX_STACK], 64 );
 #elif defined(TARGET_X64_INTEL_SANDY_BRIDGE) | defined(TARGET_ARMV8A_ARM_CORTEX_A57)
