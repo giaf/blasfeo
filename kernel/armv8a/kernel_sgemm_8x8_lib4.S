@@ -1454,6 +1454,9 @@ _ ## NAME:
 
 	ld1		{v28.4s}, [x9]
 
+	fcmpe	s28, #0.0
+	beq		0f
+
 	add		x12, x10, x11
 
 	ld1		{v24.4s, v25.4s, v26.4s, v27.4s}, [x10], #64
@@ -1479,6 +1482,8 @@ _ ## NAME:
 	fmla	v13.4s, v25.4s, v28.s[0]
 	fmla	v14.4s, v26.4s, v28.s[0]
 	fmla	v15.4s, v27.4s, v28.s[0]
+
+0:
 
 #if MACRO_LEVEL>=1
 	.endm

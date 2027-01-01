@@ -1155,7 +1155,7 @@ void REF_GETRF_NOPIVOT(int m, int n, struct XMAT *sC, int ci, int cj, struct XMA
 // dgetrf pivoting
 void REF_GETRF_ROWPIVOT(int m, int n, struct XMAT *sC, int ci, int cj, struct XMAT *sD, int di, int dj, int *ipiv)
 	{
-	int ii, i0, jj, kk, ip, itmp0, itmp1;
+	int ii, i0, jj, jm, kk, ip, itmp0, itmp1;
 	REAL dtmp, dmax;
 	REAL
 		d_00_inv, d_11_inv,
@@ -1198,8 +1198,9 @@ void REF_GETRF_ROWPIVOT(int m, int n, struct XMAT *sC, int ci, int cj, struct XM
 	jj = 0;
 	for(; jj<n-1; jj+=2)
 		{
+		jm = jj<m ? jj : m;
 		ii = 0;
-		for(; ii<jj-1; ii+=2)
+		for(; ii<jm-1; ii+=2)
 			{
 			// correct upper
 			d_00 = XMATEL_D(ddi+(ii+0), ddj+(jj+0));
@@ -1221,7 +1222,7 @@ void REF_GETRF_ROWPIVOT(int m, int n, struct XMAT *sC, int ci, int cj, struct XM
 			XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = d_01;
 			XMATEL_D(ddi+(ii+1), ddj+(jj+1)) = d_11;
 			}
-		for(; ii<jj; ii++)
+		for(; ii<jm; ii++)
 			{
 			// correct upper
 			d_00 = XMATEL_D(ddi+(ii+0), ddj+(jj+0));
@@ -1235,6 +1236,9 @@ void REF_GETRF_ROWPIVOT(int m, int n, struct XMAT *sC, int ci, int cj, struct XM
 			XMATEL_D(ddi+(ii+0), ddj+(jj+0)) = d_00;
 			XMATEL_D(ddi+(ii+0), ddj+(jj+1)) = d_01;
 			}
+		// no rows left to factorize
+		if(jj>=m)
+			continue;
 		// correct diagonal and lower and look for pivot
 		// correct
 		ii = jj;
@@ -1366,6 +1370,8 @@ void REF_GETRF_ROWPIVOT(int m, int n, struct XMAT *sC, int ci, int cj, struct XM
 			}
 		// row swap
 		ii = i0+1;
+		if(ii>=m)
+			continue;
 		ipiv[ii] = ip;
 		if(ip!=ii)
 			{
@@ -1392,8 +1398,9 @@ void REF_GETRF_ROWPIVOT(int m, int n, struct XMAT *sC, int ci, int cj, struct XM
 		}
 	for(; jj<n; jj++)
 		{
+		jm = jj<m ? jj : m;
 		ii = 0;
-		for(; ii<jj-1; ii+=2)
+		for(; ii<jm-1; ii+=2)
 			{
 			// correct upper
 			d_00 = XMATEL_D(ddi+(ii+0), ddj+jj);
@@ -1408,7 +1415,7 @@ void REF_GETRF_ROWPIVOT(int m, int n, struct XMAT *sC, int ci, int cj, struct XM
 			XMATEL_D(ddi+(ii+0), ddj+jj) = d_00;
 			XMATEL_D(ddi+(ii+1), ddj+jj) = d_10;
 			}
-		for(; ii<jj; ii++)
+		for(; ii<jm; ii++)
 			{
 			// correct upper
 			d_00 = XMATEL_D(ddi+ii, ddj+jj);
@@ -1419,6 +1426,9 @@ void REF_GETRF_ROWPIVOT(int m, int n, struct XMAT *sC, int ci, int cj, struct XM
 			// solve upper
 			XMATEL_D(ddi+ii, ddj+jj) = d_00;
 			}
+		// no rows left to factorize
+		if(jj>=m)
+			continue;
 		i0 = ii;
 		ii = jj;
 		// correct diagonal and lower and look for pivot

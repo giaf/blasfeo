@@ -34,6 +34,16 @@
 **************************************************************************************************/
 
 
+// C must not be referenced if beta==0.0: read a zero matrix instead
+#define C_ZERO_IF_BETA_ZERO \
+	static float C0[16] = {0}; \
+	if(beta[0]==0.0) \
+		{ \
+		C = C0; \
+		ldc = 4; \
+		}
+
+
 //#if defined(TARGET_GENERIC) || defined(TARGET_X86_AMD_BARCELONA) || defined(TARGET_X86_AMD_JAGUAR) || defined(TARGET_X64_INTEL_CORE) || defined(TARGET_X64_AMD_BULLDOZER) || defined(TARGET_ARMV7A_ARM_CORTEX_A15) || defined(TARGET_ARMV7A_ARM_CORTEX_A7) || defined(TARGET_ARMV7A_ARM_CORTEX_A9) || defined(TARGET_ARMV8A_ARM_CORTEX_A57) || defined(TARGET_ARMV8A_ARM_CORTEX_A53)
 void kernel_sgemm_nt_4x4_libcccc(int kmax, float *alpha, float *A, int lda, float *B, int ldb, float *beta, float *C, int ldc, float *D, int ldd)
 	{
@@ -49,6 +59,8 @@ void kernel_sgemm_nt_4x4_libcccc(int kmax, float *alpha, float *A, int lda, floa
 #else
 	ALIGNED( float CC[16], 64 ) = {0};
 #endif
+
+	C_ZERO_IF_BETA_ZERO
 
 	int k;
 
@@ -726,6 +738,8 @@ void kernel_sgemm_nt_4x4_vs_libcccc(int kmax, float *alpha, float *A, int lda, f
 	ALIGNED( float CC[16], 64 ) = {0};
 #endif
 
+	C_ZERO_IF_BETA_ZERO
+
 	float alpha1 = 1.0;
 	float beta1 = 0.0;
 
@@ -923,6 +937,8 @@ void kernel_sgemm_nt_4x4_lib44cc(int kmax, float *alpha, float *A, float *B, flo
 	ALIGNED( float CC[16], 64 ) = {0};
 #endif
 
+	C_ZERO_IF_BETA_ZERO
+
 	float alpha1 = 1.0;
 	float beta1 = 0.0;
 
@@ -967,6 +983,8 @@ void kernel_sgemm_nt_4x4_vs_lib44cc(int kmax, float *alpha, float *A, float *B, 
 #else
 	ALIGNED( float CC[16], 64 ) = {0};
 #endif
+
+	C_ZERO_IF_BETA_ZERO
 
 	float alpha1 = 1.0;
 	float beta1 = 0.0;
@@ -1096,6 +1114,8 @@ void kernel_sgemm_nn_4x4_libcccc(int kmax, float *alpha, float *A, int lda, floa
 #else
 	ALIGNED( float CC[16], 64 ) = {0};
 #endif
+
+	C_ZERO_IF_BETA_ZERO
 
 	int k;
 
@@ -1773,6 +1793,8 @@ void kernel_sgemm_nn_4x4_vs_libcccc(int kmax, float *alpha, float *A, int lda, f
 	ALIGNED( float CC[16], 64 ) = {0};
 #endif
 
+	C_ZERO_IF_BETA_ZERO
+
 	float alpha1 = 1.0;
 	float beta1 = 0.0;
 
@@ -1939,6 +1961,8 @@ void kernel_sgemm_tt_4x4_libcccc(int kmax, float *alpha, float *A, int lda, floa
 	ALIGNED( float CC[16], 64 ) = {0};
 #endif
 
+	C_ZERO_IF_BETA_ZERO
+
 	float alpha1 = 1.0;
 	float beta1 = 0.0;
 
@@ -1990,6 +2014,8 @@ void kernel_sgemm_tt_4x4_vs_libcccc(int kmax, float *alpha, float *A, int lda, f
 #else
 	ALIGNED( float CC[16], 64 ) = {0};
 #endif
+
+	C_ZERO_IF_BETA_ZERO
 
 	float alpha1 = 1.0;
 	float beta1 = 0.0;
@@ -2125,6 +2151,8 @@ void kernel_sgemm_tt_4x4_libc4cc(int kmax, float *alpha, float *A, int lda, floa
 	ALIGNED( float CC[16], 64 ) = {0};
 #endif
 
+	C_ZERO_IF_BETA_ZERO
+
 	float alpha1 = 1.0;
 	float beta1 = 0.0;
 
@@ -2177,6 +2205,8 @@ void kernel_sgemm_tt_4x4_vs_libc4cc(int kmax, float *alpha, float *A, int lda, f
 #else
 	ALIGNED( float CC[16], 64 ) = {0};
 #endif
+
+	C_ZERO_IF_BETA_ZERO
 
 	float alpha1 = 1.0;
 	float beta1 = 0.0;

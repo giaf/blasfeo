@@ -2788,6 +2788,11 @@ NAME:
 	// beta
 	movddup	0(%r11), %xmm14
 
+	xorpd		%xmm15, %xmm15 // 0.0
+
+	ucomisd		%xmm14, %xmm15 // beta==0.0 ?
+	je			0f // end
+
 	movapd		0(%r12), %xmm15
 	mulpd		%xmm14, %xmm15
 	addpd		%xmm15, %xmm0
@@ -2812,6 +2817,8 @@ NAME:
 	movapd		112(%r12), %xmm15
 	mulpd		%xmm14, %xmm15
 	addpd		%xmm15, %xmm7
+
+0:
 
 #if MACRO_LEVEL>=1
 	.endm

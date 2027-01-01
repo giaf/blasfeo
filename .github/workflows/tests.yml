@@ -11,21 +11,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ ubuntu-latest, ubuntu-24.04-arm, macos-14 ]
+        os: [ ubuntu-latest, ubuntu-24.04-arm, macos-26 ]
         api: [ blas, blasfeo ]
         mf: [ cm, pm ]
         precision: [ single, double ]
+        packalg: [ "", _packalg ]
+        exclude:
+          # the _packalg test sets only exist for blasfeo, cm, double
+          - packalg: _packalg
+            api: blas
+          - packalg: _packalg
+            mf: pm
+          - packalg: _packalg
+            precision: single
         include:
           - os: ubuntu-latest
             arch: amd64
           - os: ubuntu-24.04-arm
             arch: arm64
-          - os: macos-14
+          - os: macos-26
             arch: arm64
-          - api: blasfeo
-            mf: cm
-            precision: double
-            packalg: _packalg
 
     runs-on: ${{ matrix.os }}
 

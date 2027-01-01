@@ -1431,19 +1431,19 @@ NAME:
 
 	vmaskmovpd	0(%r13), %ymm14, %ymm12
 
-	vmovapd	0(%r11), %ymm8
+	vmaskmovpd	0(%r11), %ymm14, %ymm8
 	vmulpd	%ymm8, %ymm12, %ymm15
 	vaddpd	%ymm0, %ymm15, %ymm0
 
-	vmovapd	32(%r11), %ymm8
+	vmaskmovpd	32(%r11), %ymm14, %ymm8
 	vmulpd	%ymm8, %ymm12, %ymm15
 	vaddpd	%ymm1, %ymm15, %ymm1
 
-	vmovapd	64(%r11), %ymm8
+	vmaskmovpd	64(%r11), %ymm14, %ymm8
 	vmulpd	%ymm8, %ymm12, %ymm15
 	vaddpd	%ymm2, %ymm15, %ymm2
 
-	vmovapd	96(%r11), %ymm8
+	vmaskmovpd	96(%r11), %ymm14, %ymm8
 	vmulpd	%ymm8, %ymm12, %ymm15
 	vaddpd	%ymm3, %ymm15, %ymm3
 
@@ -1503,15 +1503,15 @@ NAME:
 
 	vmaskmovpd	0(%r13), %ymm14, %ymm12
 
-	vmovapd	0(%r11), %ymm8
+	vmaskmovpd	0(%r11), %ymm14, %ymm8
 	vmulpd	%ymm8, %ymm12, %ymm15
 	vaddpd	%ymm0, %ymm15, %ymm0
 
-	vmovapd	32(%r11), %ymm8
+	vmaskmovpd	32(%r11), %ymm14, %ymm8
 	vmulpd	%ymm8, %ymm12, %ymm15
 	vaddpd	%ymm1, %ymm15, %ymm1
 
-	vmovapd	64(%r11), %ymm8
+	vmaskmovpd	64(%r11), %ymm14, %ymm8
 	vmulpd	%ymm8, %ymm12, %ymm15
 	vaddpd	%ymm2, %ymm15, %ymm2
 
@@ -1571,11 +1571,11 @@ NAME:
 
 	vmaskmovpd	0(%r13), %ymm14, %ymm12
 
-	vmovapd	0(%r11), %ymm8
+	vmaskmovpd	0(%r11), %ymm14, %ymm8
 	vmulpd	%ymm8, %ymm12, %ymm15
 	vaddpd	%ymm0, %ymm15, %ymm0
 
-	vmovapd	32(%r11), %ymm8
+	vmaskmovpd	32(%r11), %ymm14, %ymm8
 	vmulpd	%ymm8, %ymm12, %ymm15
 	vaddpd	%ymm1, %ymm15, %ymm1
 
@@ -1635,7 +1635,7 @@ NAME:
 
 	vmaskmovpd	0(%r13), %ymm14, %ymm12
 
-	vmovapd	0(%r11), %ymm8
+	vmaskmovpd	0(%r11), %ymm14, %ymm8
 	vmulpd	%ymm8, %ymm12, %ymm15
 	vaddpd	%ymm0, %ymm15, %ymm0
 

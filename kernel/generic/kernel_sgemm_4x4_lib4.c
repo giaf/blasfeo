@@ -237,25 +237,50 @@ void kernel_sgemm_nt_4x4_lib4(int kmax, float *alpha, float *A, float *B, float 
 
 		}
 	
-	D[0+bs*0] = beta[0]*C[0+bs*0] + alpha[0]*CC[0+bs*0];
-	D[1+bs*0] = beta[0]*C[1+bs*0] + alpha[0]*CC[1+bs*0];
-	D[2+bs*0] = beta[0]*C[2+bs*0] + alpha[0]*CC[2+bs*0];
-	D[3+bs*0] = beta[0]*C[3+bs*0] + alpha[0]*CC[3+bs*0];
+	if(beta[0]!=0.0)
+		{
+		D[0+bs*0] = beta[0]*C[0+bs*0] + alpha[0]*CC[0+bs*0];
+		D[1+bs*0] = beta[0]*C[1+bs*0] + alpha[0]*CC[1+bs*0];
+		D[2+bs*0] = beta[0]*C[2+bs*0] + alpha[0]*CC[2+bs*0];
+		D[3+bs*0] = beta[0]*C[3+bs*0] + alpha[0]*CC[3+bs*0];
 
-	D[0+bs*1] = beta[0]*C[0+bs*1] + alpha[0]*CC[0+bs*1];
-	D[1+bs*1] = beta[0]*C[1+bs*1] + alpha[0]*CC[1+bs*1];
-	D[2+bs*1] = beta[0]*C[2+bs*1] + alpha[0]*CC[2+bs*1];
-	D[3+bs*1] = beta[0]*C[3+bs*1] + alpha[0]*CC[3+bs*1];
+		D[0+bs*1] = beta[0]*C[0+bs*1] + alpha[0]*CC[0+bs*1];
+		D[1+bs*1] = beta[0]*C[1+bs*1] + alpha[0]*CC[1+bs*1];
+		D[2+bs*1] = beta[0]*C[2+bs*1] + alpha[0]*CC[2+bs*1];
+		D[3+bs*1] = beta[0]*C[3+bs*1] + alpha[0]*CC[3+bs*1];
 
-	D[0+bs*2] = beta[0]*C[0+bs*2] + alpha[0]*CC[0+bs*2];
-	D[1+bs*2] = beta[0]*C[1+bs*2] + alpha[0]*CC[1+bs*2];
-	D[2+bs*2] = beta[0]*C[2+bs*2] + alpha[0]*CC[2+bs*2];
-	D[3+bs*2] = beta[0]*C[3+bs*2] + alpha[0]*CC[3+bs*2];
+		D[0+bs*2] = beta[0]*C[0+bs*2] + alpha[0]*CC[0+bs*2];
+		D[1+bs*2] = beta[0]*C[1+bs*2] + alpha[0]*CC[1+bs*2];
+		D[2+bs*2] = beta[0]*C[2+bs*2] + alpha[0]*CC[2+bs*2];
+		D[3+bs*2] = beta[0]*C[3+bs*2] + alpha[0]*CC[3+bs*2];
 
-	D[0+bs*3] = beta[0]*C[0+bs*3] + alpha[0]*CC[0+bs*3];
-	D[1+bs*3] = beta[0]*C[1+bs*3] + alpha[0]*CC[1+bs*3];
-	D[2+bs*3] = beta[0]*C[2+bs*3] + alpha[0]*CC[2+bs*3];
-	D[3+bs*3] = beta[0]*C[3+bs*3] + alpha[0]*CC[3+bs*3];
+		D[0+bs*3] = beta[0]*C[0+bs*3] + alpha[0]*CC[0+bs*3];
+		D[1+bs*3] = beta[0]*C[1+bs*3] + alpha[0]*CC[1+bs*3];
+		D[2+bs*3] = beta[0]*C[2+bs*3] + alpha[0]*CC[2+bs*3];
+		D[3+bs*3] = beta[0]*C[3+bs*3] + alpha[0]*CC[3+bs*3];
+		}
+	else
+		{
+		D[0+bs*0] = alpha[0]*CC[0+bs*0];
+		D[1+bs*0] = alpha[0]*CC[1+bs*0];
+		D[2+bs*0] = alpha[0]*CC[2+bs*0];
+		D[3+bs*0] = alpha[0]*CC[3+bs*0];
+
+		D[0+bs*1] = alpha[0]*CC[0+bs*1];
+		D[1+bs*1] = alpha[0]*CC[1+bs*1];
+		D[2+bs*1] = alpha[0]*CC[2+bs*1];
+		D[3+bs*1] = alpha[0]*CC[3+bs*1];
+
+		D[0+bs*2] = alpha[0]*CC[0+bs*2];
+		D[1+bs*2] = alpha[0]*CC[1+bs*2];
+		D[2+bs*2] = alpha[0]*CC[2+bs*2];
+		D[3+bs*2] = alpha[0]*CC[3+bs*2];
+
+		D[0+bs*3] = alpha[0]*CC[0+bs*3];
+		D[1+bs*3] = alpha[0]*CC[1+bs*3];
+		D[2+bs*3] = alpha[0]*CC[2+bs*3];
+		D[3+bs*3] = alpha[0]*CC[3+bs*3];
+		}
 
 	return;
 
@@ -1140,25 +1165,50 @@ void kernel_sgemm_nn_4x4_lib4(int kmax, float *alpha, float *A, int offsetB, flo
 	
 	scale:
 
-	D[0+bs*0] = beta[0]*C[0+bs*0] + alpha[0]*CC[0+bs*0];
-	D[1+bs*0] = beta[0]*C[1+bs*0] + alpha[0]*CC[1+bs*0];
-	D[2+bs*0] = beta[0]*C[2+bs*0] + alpha[0]*CC[2+bs*0];
-	D[3+bs*0] = beta[0]*C[3+bs*0] + alpha[0]*CC[3+bs*0];
+	if(beta[0]!=0.0)
+		{
+		D[0+bs*0] = beta[0]*C[0+bs*0] + alpha[0]*CC[0+bs*0];
+		D[1+bs*0] = beta[0]*C[1+bs*0] + alpha[0]*CC[1+bs*0];
+		D[2+bs*0] = beta[0]*C[2+bs*0] + alpha[0]*CC[2+bs*0];
+		D[3+bs*0] = beta[0]*C[3+bs*0] + alpha[0]*CC[3+bs*0];
 
-	D[0+bs*1] = beta[0]*C[0+bs*1] + alpha[0]*CC[0+bs*1];
-	D[1+bs*1] = beta[0]*C[1+bs*1] + alpha[0]*CC[1+bs*1];
-	D[2+bs*1] = beta[0]*C[2+bs*1] + alpha[0]*CC[2+bs*1];
-	D[3+bs*1] = beta[0]*C[3+bs*1] + alpha[0]*CC[3+bs*1];
+		D[0+bs*1] = beta[0]*C[0+bs*1] + alpha[0]*CC[0+bs*1];
+		D[1+bs*1] = beta[0]*C[1+bs*1] + alpha[0]*CC[1+bs*1];
+		D[2+bs*1] = beta[0]*C[2+bs*1] + alpha[0]*CC[2+bs*1];
+		D[3+bs*1] = beta[0]*C[3+bs*1] + alpha[0]*CC[3+bs*1];
 
-	D[0+bs*2] = beta[0]*C[0+bs*2] + alpha[0]*CC[0+bs*2];
-	D[1+bs*2] = beta[0]*C[1+bs*2] + alpha[0]*CC[1+bs*2];
-	D[2+bs*2] = beta[0]*C[2+bs*2] + alpha[0]*CC[2+bs*2];
-	D[3+bs*2] = beta[0]*C[3+bs*2] + alpha[0]*CC[3+bs*2];
+		D[0+bs*2] = beta[0]*C[0+bs*2] + alpha[0]*CC[0+bs*2];
+		D[1+bs*2] = beta[0]*C[1+bs*2] + alpha[0]*CC[1+bs*2];
+		D[2+bs*2] = beta[0]*C[2+bs*2] + alpha[0]*CC[2+bs*2];
+		D[3+bs*2] = beta[0]*C[3+bs*2] + alpha[0]*CC[3+bs*2];
 
-	D[0+bs*3] = beta[0]*C[0+bs*3] + alpha[0]*CC[0+bs*3];
-	D[1+bs*3] = beta[0]*C[1+bs*3] + alpha[0]*CC[1+bs*3];
-	D[2+bs*3] = beta[0]*C[2+bs*3] + alpha[0]*CC[2+bs*3];
-	D[3+bs*3] = beta[0]*C[3+bs*3] + alpha[0]*CC[3+bs*3];
+		D[0+bs*3] = beta[0]*C[0+bs*3] + alpha[0]*CC[0+bs*3];
+		D[1+bs*3] = beta[0]*C[1+bs*3] + alpha[0]*CC[1+bs*3];
+		D[2+bs*3] = beta[0]*C[2+bs*3] + alpha[0]*CC[2+bs*3];
+		D[3+bs*3] = beta[0]*C[3+bs*3] + alpha[0]*CC[3+bs*3];
+		}
+	else
+		{
+		D[0+bs*0] = alpha[0]*CC[0+bs*0];
+		D[1+bs*0] = alpha[0]*CC[1+bs*0];
+		D[2+bs*0] = alpha[0]*CC[2+bs*0];
+		D[3+bs*0] = alpha[0]*CC[3+bs*0];
+
+		D[0+bs*1] = alpha[0]*CC[0+bs*1];
+		D[1+bs*1] = alpha[0]*CC[1+bs*1];
+		D[2+bs*1] = alpha[0]*CC[2+bs*1];
+		D[3+bs*1] = alpha[0]*CC[3+bs*1];
+
+		D[0+bs*2] = alpha[0]*CC[0+bs*2];
+		D[1+bs*2] = alpha[0]*CC[1+bs*2];
+		D[2+bs*2] = alpha[0]*CC[2+bs*2];
+		D[3+bs*2] = alpha[0]*CC[3+bs*2];
+
+		D[0+bs*3] = alpha[0]*CC[0+bs*3];
+		D[1+bs*3] = alpha[0]*CC[1+bs*3];
+		D[2+bs*3] = alpha[0]*CC[2+bs*3];
+		D[3+bs*3] = alpha[0]*CC[3+bs*3];
+		}
 
 	return;
 

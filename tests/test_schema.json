@@ -99,7 +99,7 @@
         "testclass_src": "gemv.c",
         "flags":{},
         "routines": [
-          "gemv"
+          "gemv_t"
         ]
       },
       "symv": {
@@ -128,7 +128,13 @@
           "gemm_nn",
           "gemm_nt",
           "gemm_tn",
-          "gemm_tt",
+          "gemm_tt"
+        ]
+      },
+      "syrk_mn": {
+        "testclass_src": "syrk_mn.c",
+        "flags":{},
+        "routines": [
           "syrk_ln_mn"
         ]
       },

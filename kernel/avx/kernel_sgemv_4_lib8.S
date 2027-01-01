@@ -618,19 +618,19 @@ NAME:
 
 	vmaskmovps	0(%r13), %ymm14, %ymm12
 
-	vmovaps		0(%r11), %ymm8
+	vmaskmovps	0(%r11), %ymm14, %ymm8
 	vmulps		%ymm8, %ymm12, %ymm15
 	vaddps		%ymm0, %ymm15, %ymm0
 	
-	vmovaps		32(%r11), %ymm8
+	vmaskmovps	32(%r11), %ymm14, %ymm8
 	vmulps		%ymm8, %ymm12, %ymm15
 	vaddps		%ymm1, %ymm15, %ymm1
 	
-	vmovaps		64(%r11), %ymm8
+	vmaskmovps	64(%r11), %ymm14, %ymm8
 	vmulps		%ymm8, %ymm12, %ymm15
 	vaddps		%ymm2, %ymm15, %ymm2
 
-	vmovaps		96(%r11), %ymm8
+	vmaskmovps	96(%r11), %ymm14, %ymm8
 	vmulps		%ymm8, %ymm12, %ymm15
 	vaddps		%ymm3, %ymm15, %ymm3
 
@@ -1110,12 +1110,13 @@ NAME:
 	FUN_START(inner_edge_symv_add_nt_4l_lib8)
 #endif
 
+	// number of rows in the triangle: min(kmax, 8-offA)
 	movl	$ 8, %eax
+	subl	%r15d, %eax
 	cmpl	%eax, %r10d
 	jge		0f
 	movl	%r10d, %eax
 0:
-	subl	%r15d, %eax
 
 	vcvtsi2ss	%eax, %xmm14, %xmm14
 #if defined(OS_LINUX) | defined(OS_WINDOWS)
@@ -1199,12 +1200,13 @@ NAME:
 	FUN_START(inner_edge_symv_add_nt_4r_lib8)
 #endif
 
+	// number of rows in the triangle: min(kmax, 4-offA)
 	movl	$ 4, %eax
+	subl	%r15d, %eax
 	cmpl	%eax, %r10d
 	jge		0f
 	movl	%r10d, %eax
 0:
-	subl	%r15d, %eax
 
 	vcvtsi2ss	%eax, %xmm14, %xmm14
 #if defined(OS_LINUX) | defined(OS_WINDOWS)

@@ -481,28 +481,28 @@ NAME:
 
 	vmaskmovpd	0(%r13), %ymm14, %ymm12
 
-	vmovapd		0(%r11), %ymm8
+	vmaskmovpd	0(%r11), %ymm14, %ymm8
 	vfmadd231pd	%ymm8, %ymm12, %ymm0
 	
-	vmovapd		32(%r11), %ymm8
+	vmaskmovpd	32(%r11), %ymm14, %ymm8
 	vfmadd231pd	%ymm8, %ymm12, %ymm1
 	
-	vmovapd		64(%r11), %ymm8
+	vmaskmovpd	64(%r11), %ymm14, %ymm8
 	vfmadd231pd	%ymm8, %ymm12, %ymm2
 
-	vmovapd		96(%r11), %ymm8
+	vmaskmovpd	96(%r11), %ymm14, %ymm8
 	vfmadd231pd	%ymm8, %ymm12, %ymm3
 		
-	vmovapd		128(%r11), %ymm8
+	vmaskmovpd	128(%r11), %ymm14, %ymm8
 	vfmadd231pd	%ymm8, %ymm12, %ymm4
 	
-	vmovapd		160(%r11), %ymm8
+	vmaskmovpd	160(%r11), %ymm14, %ymm8
 	vfmadd231pd	%ymm8, %ymm12, %ymm5
 	
-	vmovapd		192(%r11), %ymm8
+	vmaskmovpd	192(%r11), %ymm14, %ymm8
 	vfmadd231pd	%ymm8, %ymm12, %ymm6
 
-	vmovapd		224(%r11), %ymm8
+	vmaskmovpd	224(%r11), %ymm14, %ymm8
 	vfmadd231pd	%ymm8, %ymm12, %ymm7
 
 	sall	$ 3, %r10d
@@ -603,28 +603,28 @@ NAME:
 
 	vmaskmovpd	0(%r13), %ymm14, %ymm12
 
-	vmovapd		0(%r11), %ymm8
+	vmaskmovpd	0(%r11), %ymm14, %ymm8
 	vfmadd231pd	%ymm8, %ymm12, %ymm0
 	
-	vmovapd		32(%r11), %ymm8
+	vmaskmovpd	32(%r11), %ymm14, %ymm8
 	vfmadd231pd	%ymm8, %ymm12, %ymm1
 	
-	vmovapd		64(%r11), %ymm8
+	vmaskmovpd	64(%r11), %ymm14, %ymm8
 	vfmadd231pd	%ymm8, %ymm12, %ymm2
 
-	vmovapd		96(%r11), %ymm8
+	vmaskmovpd	96(%r11), %ymm14, %ymm8
 	vfmadd231pd	%ymm8, %ymm12, %ymm3
 		
-	vmovapd		128(%r11), %ymm8
+	vmaskmovpd	128(%r11), %ymm14, %ymm8
 	vfmadd231pd	%ymm8, %ymm12, %ymm4
 	
-	vmovapd		160(%r11), %ymm8
+	vmaskmovpd	160(%r11), %ymm14, %ymm8
 	vfmadd231pd	%ymm8, %ymm12, %ymm5
 	
-	vmovapd		192(%r11), %ymm8
+	vmaskmovpd	192(%r11), %ymm14, %ymm8
 	vfmadd231pd	%ymm8, %ymm12, %ymm6
 
-	vmovapd		224(%r11), %ymm8
+	vmaskmovpd	224(%r11), %ymm14, %ymm8
 	vfmadd231pd	%ymm8, %ymm12, %ymm7
 
 	addq	$ 32, %r13 // x + 4

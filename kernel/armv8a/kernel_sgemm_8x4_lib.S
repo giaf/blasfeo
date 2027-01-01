@@ -3874,7 +3874,7 @@
 	fmul	v6.4s, v6.4s, v28.s[0]
 	fmul	v7.4s, v7.4s, v28.s[0]
 
-	fcmpe	d29, #0.0
+	fcmpe	s29, #0.0
 	beq		0f
 
 	cmp		w12, #8
@@ -4141,7 +4141,7 @@
 	fneg	v6.4s, v6.4s
 	fneg	v7.4s, v7.4s
 
-	fcmpe	d29, #0.0
+	fcmpe	s29, #0.0
 	beq		0f
 
 	cmp		w11, #8
@@ -4467,7 +4467,7 @@
 	fmul	v6.4s, v6.4s, v28.s[0]
 	fmul	v7.4s, v7.4s, v28.s[0]
 
-	fcmpe	d29, #0.0
+	fcmpe	s29, #0.0
 	beq		0f
 
 	cmp		w12, #4

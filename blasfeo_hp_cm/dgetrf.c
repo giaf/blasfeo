@@ -716,6 +716,10 @@ alg2:
 		kernel_dunpack_nt_4_lib4(m_max, pU+4*sdu_s, C+(jj+4)*ldc_s, ldc);
 		kernel_dunpack_nt_4_lib4(m_max, pU+8*sdu_s, C+(jj+8)*ldc_s, ldc);
 
+		// no rows left to factorize
+		if(jj>=m)
+			continue;
+
 		// pack
 		kernel_dpack_tt_12_lib4(m-jj, C+jj+jj*ldc_s, ldc, pC+jj*sdc_s+jj*ps, sdc);
 
@@ -821,6 +825,10 @@ alg2:
 		kernel_dunpack_nt_4_lib4(m_max, pU, C+jj*ldc_s, ldc);
 		kernel_dunpack_nt_4_lib4(m_max, pU+4*sdu_s, C+(jj+4)*ldc_s, ldc);
 
+		// no rows left to factorize
+		if(jj>=m)
+			continue;
+
 		// pack
 		kernel_dpack_tt_8_lib4(m-jj, C+jj+jj*ldc_s, ldc, pC+jj*sdc_s+jj*ps, sdc);
 
@@ -909,6 +917,10 @@ alg2:
 		// unpack
 		kernel_dunpack_nt_4_lib4(m_max, pU, C+jj*ldc_s, ldc);
 
+		// no rows left to factorize
+		if(jj>=m)
+			continue;
+
 		// pack
 		kernel_dpack_tt_4_lib4(m-jj, C+jj+jj*ldc_s, ldc, pC+jj*sdc_s+jj*ps, sdc);
 
@@ -983,6 +995,10 @@ left_12_2:
 	kernel_dunpack_nt_4_lib4(m_max, pU+4*sdu_s, C+(jj+4)*ldc_s, ldc);
 	kernel_dunpack_nt_4_vs_lib4(m_max, pU+8*sdu_s, C+(jj+8)*ldc_s, ldc, n-jj-8);
 
+	// no rows left to factorize
+	if(jj>=m)
+		goto end_2;
+
 	// pack
 	kernel_dpack_tt_8_lib4(m-jj, C+jj+jj*ldc_s, ldc, pC+jj*sdc_s+jj*ps, sdc);
 	kernel_dpack_tt_4_vs_lib4(m-jj, C+jj+(jj+8)*ldc_s, ldc, pC+jj*sdc_s+(jj+8)*ps, sdc, n-jj-8);
@@ -1051,6 +1067,10 @@ left_8_2:
 	kernel_dunpack_nt_4_lib4(m_max, pU, C+jj*ldc_s, ldc);
 	kernel_dunpack_nt_4_vs_lib4(m_max, pU+4*sdu_s, C+(jj+4)*ldc_s, ldc, n-jj-4);
 
+	// no rows left to factorize
+	if(jj>=m)
+		goto end_2;
+
 	// pack
 	kernel_dpack_tt_4_lib4(m-jj, C+jj+jj*ldc_s, ldc, pC+jj*sdc_s+jj*ps, sdc);
 	kernel_dpack_tt_4_vs_lib4(m-jj, C+jj+(jj+4)*ldc_s, ldc, pC+jj*sdc_s+(jj+4)*ps, sdc, n-jj-4);
@@ -1112,6 +1132,10 @@ left_4_2:
 
 	// unpack
 	kernel_dunpack_nt_4_vs_lib4(m_max, pU, C+jj*ldc_s, ldc, n-jj);
+
+	// no rows left to factorize
+	if(jj>=m)
+		goto end_2;
 
 	// pack
 	kernel_dpack_tt_4_vs_lib4(m-jj, C+jj+jj*ldc_s, ldc, pC+jj*sdc_s+jj*ps, sdc, n-jj);
@@ -1212,17 +1236,19 @@ end_2:
 		}
 	if(ii<m)
 		{
+		// pC does not hold the columns on the right of the last factorized panel, which are already in C
+		n_max = n<ii+12 ? n : ii+12;
 		if(m-ii<=4)
 			{
-			kernel_dunpack_nn_4_vs_lib4(n, pC+ii*sdc_s, C+ii, ldc, m-ii);
+			kernel_dunpack_nn_4_vs_lib4(n_max, pC+ii*sdc_s, C+ii, ldc, m-ii);
 			}
 		else if(m-ii<=8)
 			{
-			kernel_dunpack_nn_8_vs_lib4(n, pC+ii*sdc_s, sdc, C+ii, ldc, m-ii);
+			kernel_dunpack_nn_8_vs_lib4(n_max, pC+ii*sdc_s, sdc, C+ii, ldc, m-ii);
 			}
 		else //if(m-ii<=12)
 			{
-			kernel_dunpack_nn_12_vs_lib4(n, pC+ii*sdc_s, sdc, C+ii, ldc, m-ii);
+			kernel_dunpack_nn_12_vs_lib4(n_max, pC+ii*sdc_s, sdc, C+ii, ldc, m-ii);
 			}
 		}
 #else
@@ -1245,13 +1271,15 @@ end_2:
 		}
 	if(ii<m)
 		{
+		// pC does not hold the columns on the right of the last factorized panel, which are already in C
+		n_max = n<ii+8 ? n : ii+8;
 		if(m-ii<=4)
 			{
-			kernel_dunpack_nn_4_vs_lib4(n, pC+ii*sdc_s, C+ii, ldc, m-ii);
+			kernel_dunpack_nn_4_vs_lib4(n_max, pC+ii*sdc_s, C+ii, ldc, m-ii);
 			}
 		else //if(m-ii<=8)
 			{
-			kernel_dunpack_nn_8_vs_lib4(n, pC+ii*sdc_s, sdc, C+ii, ldc, m-ii);
+			kernel_dunpack_nn_8_vs_lib4(n_max, pC+ii*sdc_s, sdc, C+ii, ldc, m-ii);
 			}
 		}
 #else
@@ -1265,7 +1293,9 @@ end_2:
 		}
 	if(ii<m)
 		{
-		kernel_dunpack_nn_4_vs_lib4(n, pC+ii*sdc_s, C+ii, ldc, m-ii);
+		// pC does not hold the columns on the right of the last factorized panel, which are already in C
+		n_max = n<ii+4 ? n : ii+4;
+		kernel_dunpack_nn_4_vs_lib4(n_max, pC+ii*sdc_s, C+ii, ldc, m-ii);
 		}
 #endif
 	// TODO clean loops
